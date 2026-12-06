@@ -835,7 +835,7 @@ class OnishiIMEController: IMKInputController {
             return true
         }
 
-        // 7. Space キー (文節モード時は選択中の文節のみ候補送り / 通常時は全体の変換候補送り)
+        // 7. Space キー (文節モード時は選択中の文節のみ候補送り / 長文で初回Space時は文節モードへ移行して全ひらがな化を防ぐ)
         if keyCode == 49 {
             if rawBuffer.isEmpty { return false }
             cancelDebounce()
@@ -846,6 +846,12 @@ class OnishiIMEController: IMKInputController {
                     syncFromClauses(client: client)
                 }
                 return true
+            }
+            if lastAction != "SPACE" && resolvedKana.count >= 8 {
+                enterClauseMode(client: client, startAtFirst: true)
+                if clauseMode {
+                    return true
+                }
             }
             if lastAction == "SPACE" && candidates.count > 1 {
                 candidateIndex = (candidateIndex + 1) % candidates.count
@@ -980,6 +986,7 @@ class OnishiIMEController: IMKInputController {
 
     private func enterClauseMode(client: IMKTextInput, startAtFirst: Bool) {
         cancelDebounce()
+        let prevPreview = currentPreview
         guard let resp = queryOnishiDaemon(payload: [
             "cmd": "CLAUSES",
             "raw": rawBuffer,
@@ -987,10 +994,23 @@ class OnishiIMEController: IMKInputController {
         ]), let rawClauses = resp["clauses"] as? [[String: Any]], !rawClauses.isEmpty else {
             return
         }
+        var remaining = prevPreview
         clauses = rawClauses.map { item in
             let kana = (item["kana"] as? String) ?? ""
-            let cands = (item["candidates"] as? [String]) ?? [kana]
-            return ClauseItem(kana: kana, candidates: cands.isEmpty ? [kana] : cands, selectedIndex: 0)
+            let rawCands = (item["candidates"] as? [String]) ?? [kana]
+            let cands = rawCands.isEmpty ? [kana] : rawCands
+            var bestIdx = 0
+            var bestLen = -1
+            for (idx, cand) in cands.enumerated() {
+                if !cand.isEmpty && remaining.hasPrefix(cand) && cand.count > bestLen {
+                    bestLen = cand.count
+                    bestIdx = idx
+                }
+            }
+            if bestLen > 0 {
+                remaining = String(remaining.dropFirst(bestLen))
+            }
+            return ClauseItem(kana: kana, candidates: cands, selectedIndex: bestIdx)
         }
         clauseMode = true
         activeClauseIndex = startAtFirst ? 0 : max(0, clauses.count - 1)
