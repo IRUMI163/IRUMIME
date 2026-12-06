@@ -31,14 +31,17 @@ VALID_CLUSTERS = {
 }
 
 SMALL_L_VOWEL_RE = re.compile(r'l([aiueo])', re.IGNORECASE)
-NN_Y_RE = re.compile(r'nn([yaiueo])', re.IGNORECASE)
+NN_VOWEL_RE = re.compile(r'nn([aiueo])', re.IGNORECASE)
+NN_Y_RE = re.compile(r'nny', re.IGNORECASE)
 
 
 def romaji_to_kana(romaji: str) -> str:
-    """jaconv の la->ら / nn+y->んにょ 問題を防ぐ正規化をしてからかな変換"""
+    """jaconv の la->ら / nn+母音->ん+母音 / nn+y->んにょ 問題を防ぐ正規化をしてからかな変換"""
     normalized = SMALL_L_VOWEL_RE.sub(r'x\1', romaji)
-    # nn + y/母音 (例: sennyou -> せんよう, kinnyoubi -> きんようび, annai -> あんない)
-    normalized = NN_Y_RE.sub(r'ん\1', normalized)
+    # zennou -> ぜんのう, onna -> おんな, konnichiwa -> こんにちは (2つ目のnをな行として残す)
+    normalized = NN_VOWEL_RE.sub(r'んn\1', normalized)
+    # sennyou -> せんよう, kinnyoubi -> きんようび
+    normalized = NN_Y_RE.sub('んy', normalized)
     return jaconv.alphabet2kana(normalized)
 # 日本語ローマ字では絶対に成立しない英語特有の子音クラスタ (途中入力の語末子音 donat 等は誤爆させない)
 NON_ROMAJI_PATTERNS = re.compile(

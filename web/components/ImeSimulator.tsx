@@ -110,7 +110,7 @@ function fixOnishiRollover(raw: string): string {
 }
 
 function romajiToHiragana(rawInput: string): string {
-  const s = rawInput.toLowerCase().replace(/nn([yaiueo])/g, "n'$1");
+  const s = rawInput.toLowerCase().replace(/nn([aiueo])/g, "n'n$1").replace(/nny/g, "n'y");
   let out = "";
   let i = 0;
   while (i < s.length) {
