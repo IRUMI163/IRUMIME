@@ -822,7 +822,7 @@ class OnishiIMEController: IMKInputController {
                 refreshCandidateWindow(client: client)
                 return true
             }
-            if let resp = queryOnishiDaemon(payload: ["cmd": "TAB", "raw": rawBuffer, "app_tag": effectiveAppTag, "left_context": leftContext]) {
+            if let resp = queryOnishiDaemon(payload: ["cmd": "TAB", "raw": rawBuffer, "jp_text": currentPreview, "app_tag": effectiveAppTag, "left_context": leftContext]) {
                 candidates = (resp["candidates"] as? [String]) ?? []
                 candidateIndex = 0
                 currentPreview = (resp["text"] as? String) ?? currentPreview

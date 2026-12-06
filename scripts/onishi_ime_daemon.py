@@ -281,6 +281,39 @@ class OnishiIMESocketServer:
                 cands.append(c)
         return cands[:max_cands]
 
+    def _prepare_jp_for_translation(self, jp_text: str, pure_kana: str) -> str:
+        """人名+敬称 (矢島氏/田中さん等) の漢字をかな読みからローマ字化し、Qwen2.5の漢字誤読を防ぐ"""
+        if not jp_text or not pure_kana or not hasattr(self.engine.tier0, "marisa_query_values"):
+            return jp_text
+        honorifics = {
+            "氏": "し", "さん": "さん", "くん": "くん", "君": "くん",
+            "ちゃん": "ちゃん", "様": "さま", "先生": "せんせい"
+        }
+        pattern = re.compile(r'([一-龥々ヶ]{1,4})(氏|さん|くん|君|ちゃん|様|先生)')
+        result = jp_text
+        for m in pattern.finditer(jp_text):
+            name_kanji = m.group(1)
+            hon = m.group(2)
+            hon_kana = honorifics.get(hon, "")
+            matched_kana = None
+            # pure_kana の中から hon_kana の直前、または MARISA-Trie で name_kanji に一致する読みを探す
+            for l in range(1, min(9, len(pure_kana)) + 1):
+                for start in range(0, len(pure_kana) - l + 1):
+                    sub = pure_kana[start:start + l]
+                    if hon_kana and not pure_kana[start + l:].startswith(hon_kana):
+                        continue
+                    cands = self.engine.tier0.marisa_query_values(f"J:{sub}\t", limit=8)
+                    if name_kanji in cands:
+                        matched_kana = sub
+                        break
+                if matched_kana:
+                    break
+            if matched_kana:
+                rom = jaconv.kana2alphabet(jaconv.kata2hira(matched_kana)).capitalize()
+                if rom and rom.isascii():
+                    result = result.replace(name_kanji + hon, rom + hon, 1)
+        return result
+
     def handle_request(self, req: dict) -> dict:
         cmd = req.get("cmd", "CONVERT")
         raw_input = req.get("raw", "")
@@ -347,8 +380,10 @@ class OnishiIMESocketServer:
                     cands = t_res.get("tab_candidates", [])
                     preview = " / ".join(cands[:2]) if cands else ""
                 else:
+                    pure_kana = re.sub(r"【ピン留め:(.+?)】", r"\1", base_res["tier0_resolved"])
+                    jp_for_tr = self._prepare_jp_for_translation(jp_draft, pure_kana)
                     sys_p = "Translate the following Japanese sentence into natural, concise English (SVO word order). Output ONLY the translated English sentence."
-                    preview, _ = self.engine._run_tier2_prompt(sys_p, jp_draft, max_tokens=48)
+                    preview, _ = self.engine._run_tier2_prompt(sys_p, jp_for_tr, max_tokens=48)
             return {
                 "status": "OK",
                 "tab_preview": preview.strip(),
@@ -357,20 +392,23 @@ class OnishiIMESocketServer:
 
         # 3. Tabキー押下 (英語スペル / snake_case・camelCase / 全文SVO英訳)
         elif cmd == "TAB":
+            custom_jp = req.get("jp_text", "")
             with self._llm_lock:
                 base_res = self.engine.convert(raw_input, left_context=left_context, app_tag=app_tag)
-                jp_draft = base_res["final_top1"]
+                jp_draft = custom_jp if custom_jp else base_res["final_top1"]
                 is_sentence = any(jp_draft.endswith(s) for s in ("ました", "ます", "です", "だ", "た", "る", "ない", "。")) or len(jp_draft) > 15
 
-                if base_res["tab_english"]:
+                if base_res["tab_english"] and not custom_jp:
                     w = base_res["tab_english"][0]
                     cands = list(dict.fromkeys([w, w.capitalize(), w.upper()]))
                 elif "DEV" in app_tag and not is_sentence:
                     t_res = self.engine.press_tab_english_axis(raw_input, app_tag=app_tag)
                     cands = t_res["tab_candidates"]
                 else:
+                    pure_kana = re.sub(r"【ピン留め:(.+?)】", r"\1", base_res["tier0_resolved"])
+                    jp_for_tr = self._prepare_jp_for_translation(jp_draft, pure_kana)
                     sys_p = "Translate the following Japanese sentence into natural, concise English (SVO word order). Output ONLY the translated English sentence."
-                    en_svo, _ = self.engine._run_tier2_prompt(sys_p, jp_draft, max_tokens=64)
+                    en_svo, _ = self.engine._run_tier2_prompt(sys_p, jp_for_tr, max_tokens=64)
                     cands = [en_svo]
 
             return {
