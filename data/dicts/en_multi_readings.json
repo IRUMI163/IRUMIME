@@ -1,0 +1,1695 @@
+{
+  "en_to_readings": {
+    "default": [
+      "でふぁうると",
+      "でふぉ",
+      "でふぉると"
+    ],
+    "deploy": [
+      "でぷろい",
+      "でぷろっ"
+    ],
+    "refactoring": [
+      "りふぁくた",
+      "りふぁくたりんぐ",
+      "れふぁくとりんぐ"
+    ],
+    "architecture": [
+      "あきてくちゃ",
+      "あきてくちゃー",
+      "あるちてくつる",
+      "あるちてっっは",
+      "あーきてくちゃ",
+      "あーきてくちゃー",
+      "あーちてっっは"
+    ],
+    "interface": [
+      "いんたふぇいす",
+      "いんたふぇーす",
+      "いんたへいす",
+      "いんたへーす",
+      "いんたーふぇいす",
+      "いんたーふぇーす",
+      "いんたーへいす",
+      "いんたーへーす",
+      "いんてるふぁく",
+      "いんてるふぁけ"
+    ],
+    "archive": [
+      "あかいぶ",
+      "あるちぶ",
+      "あるちべ",
+      "あーかいぶ",
+      "あーちべ"
+    ],
+    "asynchronous": [
+      "あしんくろなす",
+      "あすっんちろのうす",
+      "えいしんくろなす",
+      "非同期"
+    ],
+    "function": [
+      "ふぁんくしょん",
+      "ふんくしょん"
+    ],
+    "environment": [
+      "えんばいろめんと",
+      "えんばいろんめんと",
+      "えんびろんめんと"
+    ],
+    "initialize": [
+      "いにしゃらいず",
+      "いにちありず",
+      "いにちありぜ"
+    ],
+    "implementation": [
+      "いむぷれめんたしょん",
+      "いんぷり",
+      "いんぷりめんてしょん",
+      "いんぷりめんてーしょん"
+    ],
+    "authentication": [
+      "あうせんちかしょん",
+      "おす",
+      "おせんちけーしょん",
+      "おせんてぃけーしょん",
+      "おーす",
+      "おーせんちけいしょん",
+      "おーせんちけーしょん",
+      "おーせんてぃけいしょん",
+      "おーせんてぃけーしょん"
+    ],
+    "repository": [
+      "りぽじとり",
+      "れぽしとるっ",
+      "れぽじとり"
+    ],
+    "configuration": [
+      "こんふぃぎゅれいしょん",
+      "こんふぃぎゅれしょん",
+      "こんふぃぎゅれーしょん",
+      "こんふぃぐ",
+      "こんふぃぐらしょん"
+    ],
+    "parameter": [
+      "ぱらむ",
+      "ぱらめた",
+      "ぱらめたー",
+      "ぱらめてる",
+      "ぱらめーた",
+      "ぱらめーたー"
+    ],
+    "database": [
+      "だたばす",
+      "だたばせ",
+      "でたべーす",
+      "でーたべーす"
+    ],
+    "directory": [
+      "じれくとり",
+      "だいれくとり",
+      "ぢれくとるっ",
+      "でぃれくとり",
+      "でれくとり"
+    ],
+    "width": [
+      "いずす",
+      "いどす",
+      "うぃずす",
+      "うぃどす"
+    ],
+    "height": [
+      "はいと",
+      "へいぐっと",
+      "へいぐと"
+    ],
+    "separate": [
+      "せぱらて",
+      "せぱらと",
+      "せぱれいと",
+      "せぱれと",
+      "せぱれーと"
+    ],
+    "receive": [
+      "りしぶ",
+      "りしーぶ",
+      "れけいぶ",
+      "れけいべ",
+      "れしぶ",
+      "れしーぶ"
+    ],
+    "schedule": [
+      "すけじゅる",
+      "すけじゅーる",
+      "すちぇづる",
+      "すちぇづれ"
+    ],
+    "cache": [
+      "かち",
+      "かちぇ",
+      "きゃしゅ",
+      "きゃっしゅ"
+    ],
+    "commit": [
+      "こっみと",
+      "こみっと",
+      "こみと"
+    ],
+    "branch": [
+      "ぶらんち"
+    ],
+    "merge": [
+      "まじ",
+      "まーじ",
+      "めるぐ",
+      "めるげ"
+    ],
+    "request": [
+      "りくえすと",
+      "れくえすと"
+    ],
+    "response": [
+      "れすぽんす",
+      "れすぽんせ"
+    ]
+  },
+  "reading_to_en": {
+    "でふぉると": [
+      "default"
+    ],
+    "でふぉ": [
+      "default"
+    ],
+    "でふぁうると": [
+      "default"
+    ],
+    "でぷろい": [
+      "deploy"
+    ],
+    "でぷろっ": [
+      "deploy"
+    ],
+    "れふぁくとりんぐ": [
+      "refactoring"
+    ],
+    "りふぁくたりんぐ": [
+      "refactoring"
+    ],
+    "りふぁくた": [
+      "refactoring"
+    ],
+    "あきてくちゃー": [
+      "architecture"
+    ],
+    "あるちてっっは": [
+      "architecture"
+    ],
+    "あるちてくつる": [
+      "architecture"
+    ],
+    "あーきてくちゃ": [
+      "architecture"
+    ],
+    "あーちてっっは": [
+      "architecture"
+    ],
+    "あきてくちゃ": [
+      "architecture"
+    ],
+    "あーきてくちゃー": [
+      "architecture"
+    ],
+    "いんたへーす": [
+      "interface"
+    ],
+    "いんたふぇーす": [
+      "interface"
+    ],
+    "いんたーふぇいす": [
+      "interface"
+    ],
+    "いんたーへーす": [
+      "interface"
+    ],
+    "いんたーふぇーす": [
+      "interface"
+    ],
+    "いんたふぇいす": [
+      "interface"
+    ],
+    "いんてるふぁけ": [
+      "interface"
+    ],
+    "いんてるふぁく": [
+      "interface"
+    ],
+    "いんたへいす": [
+      "interface"
+    ],
+    "いんたーへいす": [
+      "interface"
+    ],
+    "あーちべ": [
+      "archive"
+    ],
+    "あるちべ": [
+      "archive"
+    ],
+    "あかいぶ": [
+      "archive"
+    ],
+    "あーかいぶ": [
+      "archive"
+    ],
+    "あるちぶ": [
+      "archive"
+    ],
+    "えいしんくろなす": [
+      "asynchronous"
+    ],
+    "非同期": [
+      "asynchronous"
+    ],
+    "あしんくろなす": [
+      "asynchronous"
+    ],
+    "あすっんちろのうす": [
+      "asynchronous"
+    ],
+    "ふんくしょん": [
+      "function"
+    ],
+    "ふぁんくしょん": [
+      "function"
+    ],
+    "えんびろんめんと": [
+      "environment"
+    ],
+    "えんばいろんめんと": [
+      "environment"
+    ],
+    "えんばいろめんと": [
+      "environment"
+    ],
+    "いにちありず": [
+      "initialize"
+    ],
+    "いにちありぜ": [
+      "initialize"
+    ],
+    "いにしゃらいず": [
+      "initialize"
+    ],
+    "いんぷり": [
+      "implementation"
+    ],
+    "いんぷりめんてしょん": [
+      "implementation"
+    ],
+    "いんぷりめんてーしょん": [
+      "implementation"
+    ],
+    "いむぷれめんたしょん": [
+      "implementation"
+    ],
+    "あうせんちかしょん": [
+      "authentication"
+    ],
+    "おーす": [
+      "authentication"
+    ],
+    "おせんてぃけーしょん": [
+      "authentication"
+    ],
+    "おーせんてぃけいしょん": [
+      "authentication"
+    ],
+    "おーせんちけいしょん": [
+      "authentication"
+    ],
+    "おす": [
+      "authentication"
+    ],
+    "おーせんてぃけーしょん": [
+      "authentication"
+    ],
+    "おせんちけーしょん": [
+      "authentication"
+    ],
+    "おーせんちけーしょん": [
+      "authentication"
+    ],
+    "りぽじとり": [
+      "repository"
+    ],
+    "れぽしとるっ": [
+      "repository"
+    ],
+    "れぽじとり": [
+      "repository"
+    ],
+    "こんふぃぎゅれしょん": [
+      "configuration"
+    ],
+    "こんふぃぎゅれーしょん": [
+      "configuration"
+    ],
+    "こんふぃぐ": [
+      "configuration"
+    ],
+    "こんふぃぐらしょん": [
+      "configuration"
+    ],
+    "こんふぃぎゅれいしょん": [
+      "configuration"
+    ],
+    "ぱらめたー": [
+      "parameter"
+    ],
+    "ぱらめーた": [
+      "parameter"
+    ],
+    "ぱらむ": [
+      "parameter"
+    ],
+    "ぱらめた": [
+      "parameter"
+    ],
+    "ぱらめーたー": [
+      "parameter"
+    ],
+    "ぱらめてる": [
+      "parameter"
+    ],
+    "だたばせ": [
+      "database"
+    ],
+    "だたばす": [
+      "database"
+    ],
+    "でたべーす": [
+      "database"
+    ],
+    "でーたべーす": [
+      "database"
+    ],
+    "でぃれくとり": [
+      "directory"
+    ],
+    "じれくとり": [
+      "directory"
+    ],
+    "ぢれくとるっ": [
+      "directory"
+    ],
+    "だいれくとり": [
+      "directory"
+    ],
+    "でれくとり": [
+      "directory"
+    ],
+    "いどす": [
+      "width"
+    ],
+    "うぃずす": [
+      "width"
+    ],
+    "いずす": [
+      "width"
+    ],
+    "うぃどす": [
+      "width"
+    ],
+    "はいと": [
+      "height"
+    ],
+    "へいぐと": [
+      "height"
+    ],
+    "へいぐっと": [
+      "height"
+    ],
+    "せぱれいと": [
+      "separate"
+    ],
+    "せぱれーと": [
+      "separate"
+    ],
+    "せぱらて": [
+      "separate"
+    ],
+    "せぱらと": [
+      "separate"
+    ],
+    "せぱれと": [
+      "separate"
+    ],
+    "れけいべ": [
+      "receive"
+    ],
+    "りしーぶ": [
+      "receive"
+    ],
+    "りしぶ": [
+      "receive"
+    ],
+    "れしーぶ": [
+      "receive"
+    ],
+    "れしぶ": [
+      "receive"
+    ],
+    "れけいぶ": [
+      "receive"
+    ],
+    "すちぇづれ": [
+      "schedule"
+    ],
+    "すけじゅる": [
+      "schedule"
+    ],
+    "すちぇづる": [
+      "schedule"
+    ],
+    "すけじゅーる": [
+      "schedule"
+    ],
+    "かちぇ": [
+      "cache"
+    ],
+    "かち": [
+      "cache"
+    ],
+    "きゃしゅ": [
+      "cache"
+    ],
+    "きゃっしゅ": [
+      "cache"
+    ],
+    "こっみと": [
+      "commit"
+    ],
+    "こみと": [
+      "commit"
+    ],
+    "こみっと": [
+      "commit"
+    ],
+    "ぶらんち": [
+      "branch"
+    ],
+    "まじ": [
+      "merge"
+    ],
+    "めるげ": [
+      "merge"
+    ],
+    "めるぐ": [
+      "merge"
+    ],
+    "まーじ": [
+      "merge"
+    ],
+    "れくえすと": [
+      "request"
+    ],
+    "りくえすと": [
+      "request"
+    ],
+    "れすぽんす": [
+      "response"
+    ],
+    "れすぽんせ": [
+      "response"
+    ]
+  },
+  "en_typo_to_correct": {
+    "defalut": [
+      "default"
+    ],
+    "deafult": [
+      "default"
+    ],
+    "defualt": [
+      "default"
+    ],
+    "defaut": [
+      "default"
+    ],
+    "deault": [
+      "default"
+    ],
+    "dfault": [
+      "default"
+    ],
+    "defautl": [
+      "default"
+    ],
+    "dfeault": [
+      "default"
+    ],
+    "defult": [
+      "default"
+    ],
+    "defalt": [
+      "default"
+    ],
+    "defaurt": [
+      "default"
+    ],
+    "depoly": [
+      "deploy"
+    ],
+    "deply": [
+      "deploy"
+    ],
+    "dploy": [
+      "deploy"
+    ],
+    "dpeloy": [
+      "deploy"
+    ],
+    "delpoy": [
+      "deploy"
+    ],
+    "depoy": [
+      "deploy"
+    ],
+    "deproy": [
+      "deploy"
+    ],
+    "deplyo": [
+      "deploy"
+    ],
+    "deloy": [
+      "deploy"
+    ],
+    "reactoring": [
+      "refactoring"
+    ],
+    "refactroing": [
+      "refactoring"
+    ],
+    "rfeactoring": [
+      "refactoring"
+    ],
+    "refacoring": [
+      "refactoring"
+    ],
+    "refctoring": [
+      "refactoring"
+    ],
+    "reafctoring": [
+      "refactoring"
+    ],
+    "rfactoring": [
+      "refactoring"
+    ],
+    "refatcoring": [
+      "refactoring"
+    ],
+    "refactoirng": [
+      "refactoring"
+    ],
+    "refactring": [
+      "refactoring"
+    ],
+    "refactornig": [
+      "refactoring"
+    ],
+    "refactorng": [
+      "refactoring"
+    ],
+    "refcatoring": [
+      "refactoring"
+    ],
+    "refacotring": [
+      "refactoring"
+    ],
+    "refactorig": [
+      "refactoring"
+    ],
+    "refactoing": [
+      "refactoring"
+    ],
+    "refactorign": [
+      "refactoring"
+    ],
+    "refatoring": [
+      "refactoring"
+    ],
+    "lefactoring": [
+      "refactoring"
+    ],
+    "archtiecture": [
+      "architecture"
+    ],
+    "archietcture": [
+      "architecture"
+    ],
+    "architectre": [
+      "architecture"
+    ],
+    "arcihtecture": [
+      "architecture"
+    ],
+    "architceture": [
+      "architecture"
+    ],
+    "achitecture": [
+      "architecture"
+    ],
+    "acrhitecture": [
+      "architecture"
+    ],
+    "architeture": [
+      "architecture"
+    ],
+    "architecure": [
+      "architecture"
+    ],
+    "archiecture": [
+      "architecture"
+    ],
+    "arcitecture": [
+      "architecture"
+    ],
+    "arhcitecture": [
+      "architecture"
+    ],
+    "architectue": [
+      "architecture"
+    ],
+    "archtecture": [
+      "architecture"
+    ],
+    "architectrue": [
+      "architecture"
+    ],
+    "alchitecture": [
+      "architecture"
+    ],
+    "architcture": [
+      "architecture"
+    ],
+    "architecutre": [
+      "architecture"
+    ],
+    "architetcure": [
+      "architecture"
+    ],
+    "arhitecture": [
+      "architecture"
+    ],
+    "architectuer": [
+      "architecture"
+    ],
+    "intefrace": [
+      "interface"
+    ],
+    "intrface": [
+      "interface"
+    ],
+    "inetrface": [
+      "interface"
+    ],
+    "interfaec": [
+      "interface"
+    ],
+    "interafce": [
+      "interface"
+    ],
+    "interfae": [
+      "interface"
+    ],
+    "interfcae": [
+      "interface"
+    ],
+    "inerface": [
+      "interface"
+    ],
+    "intreface": [
+      "interface"
+    ],
+    "interfce": [
+      "interface"
+    ],
+    "inteface": [
+      "interface"
+    ],
+    "itnerface": [
+      "interface"
+    ],
+    "intelface": [
+      "interface"
+    ],
+    "interace": [
+      "interface"
+    ],
+    "iterface": [
+      "interface"
+    ],
+    "alchive": [
+      "archive"
+    ],
+    "arcihve": [
+      "archive"
+    ],
+    "acrhive": [
+      "archive"
+    ],
+    "archve": [
+      "archive"
+    ],
+    "archvie": [
+      "archive"
+    ],
+    "achive": [
+      "archive"
+    ],
+    "archiev": [
+      "archive"
+    ],
+    "arhive": [
+      "archive"
+    ],
+    "arcive": [
+      "archive"
+    ],
+    "arhcive": [
+      "archive"
+    ],
+    "archie": [
+      "archive"
+    ],
+    "asynchrnoous": [
+      "asynchronous"
+    ],
+    "asynchronos": [
+      "asynchronous"
+    ],
+    "asyncronous": [
+      "asynchronous"
+    ],
+    "asynchronus": [
+      "asynchronous"
+    ],
+    "asychronous": [
+      "asynchronous"
+    ],
+    "aynchronous": [
+      "asynchronous"
+    ],
+    "asnchronous": [
+      "asynchronous"
+    ],
+    "asnychronous": [
+      "asynchronous"
+    ],
+    "asynchroous": [
+      "asynchronous"
+    ],
+    "asynhcronous": [
+      "asynchronous"
+    ],
+    "asynchrnous": [
+      "asynchronous"
+    ],
+    "aysnchronous": [
+      "asynchronous"
+    ],
+    "asyncrhonous": [
+      "asynchronous"
+    ],
+    "asynhronous": [
+      "asynchronous"
+    ],
+    "asynchonous": [
+      "asynchronous"
+    ],
+    "asynchronosu": [
+      "asynchronous"
+    ],
+    "asynchronuos": [
+      "asynchronous"
+    ],
+    "asycnhronous": [
+      "asynchronous"
+    ],
+    "asynchornous": [
+      "asynchronous"
+    ],
+    "asynchlonous": [
+      "asynchronous"
+    ],
+    "asynchroonus": [
+      "asynchronous"
+    ],
+    "functino": [
+      "function"
+    ],
+    "funcion": [
+      "function"
+    ],
+    "functin": [
+      "function"
+    ],
+    "fuction": [
+      "function"
+    ],
+    "functon": [
+      "function"
+    ],
+    "funtion": [
+      "function"
+    ],
+    "fucntion": [
+      "function"
+    ],
+    "functoin": [
+      "function"
+    ],
+    "fnuction": [
+      "function"
+    ],
+    "funtcion": [
+      "function"
+    ],
+    "funciton": [
+      "function"
+    ],
+    "fnction": [
+      "function"
+    ],
+    "enivronment": [
+      "environment"
+    ],
+    "enviornment": [
+      "environment"
+    ],
+    "evironment": [
+      "environment"
+    ],
+    "enironment": [
+      "environment"
+    ],
+    "envronment": [
+      "environment"
+    ],
+    "envionment": [
+      "environment"
+    ],
+    "environmnet": [
+      "environment"
+    ],
+    "envilonment": [
+      "environment"
+    ],
+    "envrionment": [
+      "environment"
+    ],
+    "environemnt": [
+      "environment"
+    ],
+    "enviroment": [
+      "environment"
+    ],
+    "environmet": [
+      "environment"
+    ],
+    "environmetn": [
+      "environment"
+    ],
+    "environmnt": [
+      "environment"
+    ],
+    "envirnoment": [
+      "environment"
+    ],
+    "environent": [
+      "environment"
+    ],
+    "evnironment": [
+      "environment"
+    ],
+    "enviromnent": [
+      "environment"
+    ],
+    "envirnment": [
+      "environment"
+    ],
+    "iniitalize": [
+      "initialize"
+    ],
+    "initiailze": [
+      "initialize"
+    ],
+    "initialie": [
+      "initialize"
+    ],
+    "iitialize": [
+      "initialize"
+    ],
+    "initiarize": [
+      "initialize"
+    ],
+    "initiaize": [
+      "initialize"
+    ],
+    "initailize": [
+      "initialize"
+    ],
+    "initialiez": [
+      "initialize"
+    ],
+    "initilize": [
+      "initialize"
+    ],
+    "iniialize": [
+      "initialize"
+    ],
+    "initialze": [
+      "initialize"
+    ],
+    "initalize": [
+      "initialize"
+    ],
+    "initialzie": [
+      "initialize"
+    ],
+    "intiialize": [
+      "initialize"
+    ],
+    "initilaize": [
+      "initialize"
+    ],
+    "intialize": [
+      "initialize"
+    ],
+    "iintialize": [
+      "initialize"
+    ],
+    "implemetation": [
+      "implementation"
+    ],
+    "implementtion": [
+      "implementation"
+    ],
+    "ipmlementation": [
+      "implementation"
+    ],
+    "implementaton": [
+      "implementation"
+    ],
+    "implementatino": [
+      "implementation"
+    ],
+    "implementtaion": [
+      "implementation"
+    ],
+    "imprementation": [
+      "implementation"
+    ],
+    "impleemntation": [
+      "implementation"
+    ],
+    "impementation": [
+      "implementation"
+    ],
+    "implemnetation": [
+      "implementation"
+    ],
+    "implementatin": [
+      "implementation"
+    ],
+    "implemenattion": [
+      "implementation"
+    ],
+    "iplementation": [
+      "implementation"
+    ],
+    "impelmentation": [
+      "implementation"
+    ],
+    "imlementation": [
+      "implementation"
+    ],
+    "imlpementation": [
+      "implementation"
+    ],
+    "implementaion": [
+      "implementation"
+    ],
+    "implmeentation": [
+      "implementation"
+    ],
+    "implementatoin": [
+      "implementation"
+    ],
+    "implemetnation": [
+      "implementation"
+    ],
+    "implmentation": [
+      "implementation"
+    ],
+    "implemenation": [
+      "implementation"
+    ],
+    "impleentation": [
+      "implementation"
+    ],
+    "implementaiton": [
+      "implementation"
+    ],
+    "implemntation": [
+      "implementation"
+    ],
+    "authenticatino": [
+      "authentication"
+    ],
+    "auhtentication": [
+      "authentication"
+    ],
+    "athentication": [
+      "authentication"
+    ],
+    "atuhentication": [
+      "authentication"
+    ],
+    "authntication": [
+      "authentication"
+    ],
+    "authentictaion": [
+      "authentication"
+    ],
+    "authenticatin": [
+      "authentication"
+    ],
+    "authetnication": [
+      "authentication"
+    ],
+    "authenticatoin": [
+      "authentication"
+    ],
+    "authenticaton": [
+      "authentication"
+    ],
+    "authentiction": [
+      "authentication"
+    ],
+    "authentiaction": [
+      "authentication"
+    ],
+    "authentciation": [
+      "authentication"
+    ],
+    "autentication": [
+      "authentication"
+    ],
+    "authenticaion": [
+      "authentication"
+    ],
+    "authentiation": [
+      "authentication"
+    ],
+    "authnetication": [
+      "authentication"
+    ],
+    "auhentication": [
+      "authentication"
+    ],
+    "authenication": [
+      "authentication"
+    ],
+    "authenitcation": [
+      "authentication"
+    ],
+    "authetication": [
+      "authentication"
+    ],
+    "authentcation": [
+      "authentication"
+    ],
+    "authenticaiton": [
+      "authentication"
+    ],
+    "autehntication": [
+      "authentication"
+    ],
+    "repsoitory": [
+      "repository"
+    ],
+    "reopsitory": [
+      "repository"
+    ],
+    "repositoyr": [
+      "repository"
+    ],
+    "repoistory": [
+      "repository"
+    ],
+    "rpository": [
+      "repository"
+    ],
+    "rpeository": [
+      "repository"
+    ],
+    "repostory": [
+      "repository"
+    ],
+    "repostiory": [
+      "repository"
+    ],
+    "reository": [
+      "repository"
+    ],
+    "repoitory": [
+      "repository"
+    ],
+    "reposiotry": [
+      "repository"
+    ],
+    "lepository": [
+      "repository"
+    ],
+    "reposiory": [
+      "repository"
+    ],
+    "repositry": [
+      "repository"
+    ],
+    "repositoy": [
+      "repository"
+    ],
+    "repsitory": [
+      "repository"
+    ],
+    "repositroy": [
+      "repository"
+    ],
+    "configuraion": [
+      "configuration"
+    ],
+    "confguration": [
+      "configuration"
+    ],
+    "configuraton": [
+      "configuration"
+    ],
+    "configuratino": [
+      "configuration"
+    ],
+    "cnfiguration": [
+      "configuration"
+    ],
+    "cofniguration": [
+      "configuration"
+    ],
+    "configuartion": [
+      "configuration"
+    ],
+    "configuraiton": [
+      "configuration"
+    ],
+    "cofiguration": [
+      "configuration"
+    ],
+    "conifguration": [
+      "configuration"
+    ],
+    "configration": [
+      "configuration"
+    ],
+    "configurtaion": [
+      "configuration"
+    ],
+    "coniguration": [
+      "configuration"
+    ],
+    "confgiuration": [
+      "configuration"
+    ],
+    "confiugration": [
+      "configuration"
+    ],
+    "confiuration": [
+      "configuration"
+    ],
+    "configurtion": [
+      "configuration"
+    ],
+    "configulation": [
+      "configuration"
+    ],
+    "configruation": [
+      "configuration"
+    ],
+    "cnofiguration": [
+      "configuration"
+    ],
+    "configuation": [
+      "configuration"
+    ],
+    "configuratoin": [
+      "configuration"
+    ],
+    "configuratin": [
+      "configuration"
+    ],
+    "praameter": [
+      "parameter"
+    ],
+    "paraemter": [
+      "parameter"
+    ],
+    "paarmeter": [
+      "parameter"
+    ],
+    "paramteer": [
+      "parameter"
+    ],
+    "paramter": [
+      "parameter"
+    ],
+    "paameter": [
+      "parameter"
+    ],
+    "prameter": [
+      "parameter"
+    ],
+    "parmeter": [
+      "parameter"
+    ],
+    "parameer": [
+      "parameter"
+    ],
+    "palameter": [
+      "parameter"
+    ],
+    "parametre": [
+      "parameter"
+    ],
+    "parameetr": [
+      "parameter"
+    ],
+    "parametr": [
+      "parameter"
+    ],
+    "parmaeter": [
+      "parameter"
+    ],
+    "paraeter": [
+      "parameter"
+    ],
+    "databae": [
+      "database"
+    ],
+    "datbase": [
+      "database"
+    ],
+    "datbaase": [
+      "database"
+    ],
+    "daabase": [
+      "database"
+    ],
+    "dataase": [
+      "database"
+    ],
+    "databsae": [
+      "database"
+    ],
+    "databse": [
+      "database"
+    ],
+    "databaes": [
+      "database"
+    ],
+    "daatbase": [
+      "database"
+    ],
+    "dtabase": [
+      "database"
+    ],
+    "dataabse": [
+      "database"
+    ],
+    "dtaabase": [
+      "database"
+    ],
+    "drectory": [
+      "directory"
+    ],
+    "dirctory": [
+      "directory"
+    ],
+    "dierctory": [
+      "directory"
+    ],
+    "dilectory": [
+      "directory"
+    ],
+    "directoy": [
+      "directory"
+    ],
+    "directoyr": [
+      "directory"
+    ],
+    "direcotry": [
+      "directory"
+    ],
+    "diretory": [
+      "directory"
+    ],
+    "direcory": [
+      "directory"
+    ],
+    "directry": [
+      "directory"
+    ],
+    "dircetory": [
+      "directory"
+    ],
+    "directroy": [
+      "directory"
+    ],
+    "diretcory": [
+      "directory"
+    ],
+    "diectory": [
+      "directory"
+    ],
+    "driectory": [
+      "directory"
+    ],
+    "widh": [
+      "width"
+    ],
+    "wdth": [
+      "width"
+    ],
+    "widht": [
+      "width"
+    ],
+    "witdh": [
+      "width"
+    ],
+    "wdith": [
+      "width"
+    ],
+    "with": [
+      "width"
+    ],
+    "heght": [
+      "height"
+    ],
+    "heigth": [
+      "height"
+    ],
+    "heigt": [
+      "height"
+    ],
+    "heihgt": [
+      "height"
+    ],
+    "hight": [
+      "height"
+    ],
+    "heiht": [
+      "height"
+    ],
+    "hegiht": [
+      "height"
+    ],
+    "hieght": [
+      "height"
+    ],
+    "seprate": [
+      "separate"
+    ],
+    "separtae": [
+      "separate"
+    ],
+    "sepraate": [
+      "separate"
+    ],
+    "separae": [
+      "separate"
+    ],
+    "sepalate": [
+      "separate"
+    ],
+    "sepaate": [
+      "separate"
+    ],
+    "sepaarte": [
+      "separate"
+    ],
+    "seaprate": [
+      "separate"
+    ],
+    "separaet": [
+      "separate"
+    ],
+    "separte": [
+      "separate"
+    ],
+    "spearate": [
+      "separate"
+    ],
+    "searate": [
+      "separate"
+    ],
+    "sparate": [
+      "separate"
+    ],
+    "receiev": [
+      "receive"
+    ],
+    "receie": [
+      "receive"
+    ],
+    "receve": [
+      "receive"
+    ],
+    "rceeive": [
+      "receive"
+    ],
+    "recive": [
+      "receive"
+    ],
+    "recieve": [
+      "receive"
+    ],
+    "leceive": [
+      "receive"
+    ],
+    "rceive": [
+      "receive"
+    ],
+    "reecive": [
+      "receive"
+    ],
+    "recevie": [
+      "receive"
+    ],
+    "reeive": [
+      "receive"
+    ],
+    "scheduel": [
+      "schedule"
+    ],
+    "schedue": [
+      "schedule"
+    ],
+    "schdeule": [
+      "schedule"
+    ],
+    "shcedule": [
+      "schedule"
+    ],
+    "scheule": [
+      "schedule"
+    ],
+    "shedule": [
+      "schedule"
+    ],
+    "scehdule": [
+      "schedule"
+    ],
+    "schedle": [
+      "schedule"
+    ],
+    "schedure": [
+      "schedule"
+    ],
+    "schedlue": [
+      "schedule"
+    ],
+    "schdule": [
+      "schedule"
+    ],
+    "scheudle": [
+      "schedule"
+    ],
+    "scedule": [
+      "schedule"
+    ],
+    "cche": [
+      "cache"
+    ],
+    "ccahe": [
+      "cache"
+    ],
+    "cahe": [
+      "cache"
+    ],
+    "caceh": [
+      "cache"
+    ],
+    "cace": [
+      "cache"
+    ],
+    "cahce": [
+      "cache"
+    ],
+    "commti": [
+      "commit"
+    ],
+    "comit": [
+      "commit"
+    ],
+    "cmomit": [
+      "commit"
+    ],
+    "cmmit": [
+      "commit"
+    ],
+    "comimt": [
+      "commit"
+    ],
+    "commt": [
+      "commit"
+    ],
+    "brnch": [
+      "branch"
+    ],
+    "brach": [
+      "branch"
+    ],
+    "blanch": [
+      "branch"
+    ],
+    "branh": [
+      "branch"
+    ],
+    "bracnh": [
+      "branch"
+    ],
+    "branhc": [
+      "branch"
+    ],
+    "brnach": [
+      "branch"
+    ],
+    "barnch": [
+      "branch"
+    ],
+    "banch": [
+      "branch"
+    ],
+    "mrege": [
+      "merge"
+    ],
+    "megre": [
+      "merge"
+    ],
+    "mere": [
+      "merge"
+    ],
+    "mege": [
+      "merge"
+    ],
+    "melge": [
+      "merge"
+    ],
+    "mereg": [
+      "merge"
+    ],
+    "mrge": [
+      "merge"
+    ],
+    "rqeuest": [
+      "request"
+    ],
+    "lequest": [
+      "request"
+    ],
+    "requet": [
+      "request"
+    ],
+    "reuqest": [
+      "request"
+    ],
+    "requets": [
+      "request"
+    ],
+    "reuest": [
+      "request"
+    ],
+    "reqest": [
+      "request"
+    ],
+    "requst": [
+      "request"
+    ],
+    "rquest": [
+      "request"
+    ],
+    "requset": [
+      "request"
+    ],
+    "reqeust": [
+      "request"
+    ],
+    "respones": [
+      "response"
+    ],
+    "respnose": [
+      "response"
+    ],
+    "repsonse": [
+      "response"
+    ],
+    "lesponse": [
+      "response"
+    ],
+    "rsponse": [
+      "response"
+    ],
+    "respone": [
+      "response"
+    ],
+    "reponse": [
+      "response"
+    ],
+    "rseponse": [
+      "response"
+    ],
+    "resopnse": [
+      "response"
+    ],
+    "resonse": [
+      "response"
+    ],
+    "respnse": [
+      "response"
+    ],
+    "resposne": [
+      "response"
+    ],
+    "respose": [
+      "response"
+    ]
+  }
+}

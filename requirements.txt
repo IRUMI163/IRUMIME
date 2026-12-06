@@ -1,0 +1,12 @@
+torch
+transformers
+accelerate
+peft
+datasets
+llama-cpp-python
+gguf
+marisa-trie
+jaconv
+eng-to-ipa
+huggingface-hub
+tqdm
