@@ -124,13 +124,20 @@ class OnishiIMESocketServer:
                         combo = surf + suffix
                         if combo not in cands:
                             cands.append(combo)
-            # 2b. 先頭助詞 (は/が/を/に/へ/と/で/も/の) を分離した文節変換 (例: に+すわれる -> に座れる)
+            # 2b. 先頭助詞 (は/が/を/に/へ/と/で/も/の) を分離した文節変換 (例: に+すわれる -> に座れる / に吸われる)
             if len(pure_kana) >= 4 and pure_kana[0] in ("は", "が", "を", "に", "へ", "と", "で", "も", "の"):
                 head_p, tail_k = pure_kana[0], pure_kana[1:]
                 for surf in self.engine.tier0.marisa_query_values(f"J:{tail_k}\t", limit=6):
                     combo = head_p + surf
                     if combo not in cands:
                         cands.append(combo)
+                for suf_len in (1, 2):
+                    if len(tail_k) > suf_len + 1:
+                        t_stem, t_suf = tail_k[:-suf_len], tail_k[-suf_len:]
+                        for surf in self.engine.tier0.marisa_query_values(f"J:{t_stem}\t", limit=6):
+                            combo = head_p + surf + t_suf
+                            if combo not in cands:
+                                cands.append(combo)
             # 3. 予測変換 (前方一致: 候補が少ないときのみ補完)
             if len(cands) < 6 and len(pure_kana) >= 2:
                 for surf in self.engine.tier0.marisa_query_values(f"J:{pure_kana}", limit=5):
