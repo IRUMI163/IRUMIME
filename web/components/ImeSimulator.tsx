@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 
 type AppCtx = "CHAT" | "DEV";
 
@@ -29,7 +29,7 @@ const ROMAJI_TABLE: Record<string, string> = {
   pya: "ぴゃ", pyu: "ぴゅ", pyo: "ぴょ",
   fa: "ふぁ", fi: "ふぃ", fu: "ふ", fe: "ふぇ", fo: "ふぉ",
   thi: "てぃ", dhi: "でぃ", whi: "うぃ",
-  tsu: "つ",ltu: "っ", xtu: "っ", ltsu: "っ", xtsu: "っ",
+  tsu: "つ", ltu: "っ", xtu: "っ", ltsu: "っ", xtsu: "っ",
   lya: "ゃ", lyu: "ゅ", lyo: "ょ", xya: "ゃ", xyu: "ゅ", xyo: "ょ",
   la: "ぁ", li: "ぃ", lu: "ぅ", le: "ぇ", lo: "ぉ",
   xa: "ぁ", xi: "ぃ", xu: "ぅ", xe: "ぇ", xo: "ぉ",
@@ -78,33 +78,6 @@ const SORAMIMI_MAP: Record<string, { dev: string; chat: string; tab: string[] }>
   いるまいむ: { dev: "IRUMIME", chat: "IRUMIME", tab: ["IRUMIME", "irumime"] },
 };
 
-const PHRASE_DICT: Record<string, { cands: string[]; tab: string[] }> = {
-  かたまった: { cands: ["固まった", "かたまった", "カタマッタ"], tab: ["got stuck", "froze"] },
-  あき: { cands: ["秋", "あき", "空き"], tab: ["autumn", "aki"] },
-  し: { cands: ["し", "市", "死", "詩"], tab: ["shi"] },
-  せんよう: { cands: ["専用", "宣揚", "占用"], tab: ["dedicated", "exclusive"] },
-  きんようび: { cands: ["金曜日", "きんようび"], tab: ["Friday"] },
-  みじかな: { cands: ["身近な", "短な", "みじかな"], tab: ["familiar", "close"] },
-  くせで: { cands: ["癖で", "曲で", "くせで"], tab: ["out of habit", "by habit"] },
-  はると: { cands: ["悠人", "ハルト", "はると"], tab: ["Haruto"] },
-  おにし: { cands: ["大西配列", "IRUMIME", "おにし"], tab: ["Onishi Layout", "onishi"] },
-  らーめん: { cands: ["ラーメン", "らーめん"], tab: ["ramen"] },
-  こーひー: { cands: ["コーヒー", "珈琲"], tab: ["coffee"] },
-  きのう: { cands: ["昨日", "きのう"], tab: ["yesterday"] },
-  きょう: { cands: ["今日", "きょう"], tab: ["today"] },
-  いいてんきですね: { cands: ["いい天気ですね", "いい天気ですね！"], tab: ["It's nice weather, isn't it?"] },
-  らいとけいのでざいんにしてほしい: {
-    cands: ["ライト系のデザインにしてほしい", "ライトけいのデザインにしてほしい"],
-    tab: ["I would like a light-themed design.", "Make it a light theme, please."],
-  },
-  ゆーざーあいでぃーをしゅとく: {
-    cands: ["ユーザーIDを取得", "ユーザIDを取得"],
-    tab: ["get_user_id", "getUserId", "GetUserId", "GET_USER_ID"],
-  },
-  あとやじるしって: { cands: ["あと矢印って", "あとやじるしって"], tab: ["and the arrow key"] },
-  このへんせいりしたい: { cands: ["この辺整理したい", "このへん整理したい"], tab: ["I want to organize around here."] },
-};
-
 function fixOnishiRollover(raw: string): string {
   if (raw.length < 2) return raw;
   const chars = raw.split("");
@@ -116,18 +89,9 @@ function fixOnishiRollover(raw: string): string {
     const nextC2 = i + 3 < chars.length ? chars[i + 3].toLowerCase() : "";
 
     if (VOWELS.has(c1) && CONSONANTS.has(c2) && c2 !== "n") {
-      if (VOWELS.has(nextC)) {
-        i += 1;
-        continue;
-      }
-      if (nextC && VALID_CLUSTERS.has(c2 + nextC)) {
-        i += 1;
-        continue;
-      }
-      if (c2 === nextC && (VOWELS.has(nextC2) || VALID_CLUSTERS.has(nextC + nextC2))) {
-        i += 1;
-        continue;
-      }
+      if (VOWELS.has(nextC)) { i += 1; continue; }
+      if (nextC && VALID_CLUSTERS.has(c2 + nextC)) { i += 1; continue; }
+      if (c2 === nextC && (VOWELS.has(nextC2) || VALID_CLUSTERS.has(nextC + nextC2))) { i += 1; continue; }
       [chars[i], chars[i + 1]] = [chars[i + 1], chars[i]];
       i += 2;
       continue;
@@ -146,55 +110,25 @@ function fixOnishiRollover(raw: string): string {
 }
 
 function romajiToHiragana(rawInput: string): string {
-  // nn + y/vowel -> ん + y/vowel (sennyou -> せんよう)
   const s = rawInput.toLowerCase().replace(/nn([yaiueo])/g, "n'$1");
   let out = "";
   let i = 0;
   while (i < s.length) {
-    // 4-char match (ltsu, xtsu)
     const s4 = s.slice(i, i + 4);
-    if (ROMAJI_TABLE[s4]) {
-      out += ROMAJI_TABLE[s4];
-      i += 4;
-      continue;
-    }
+    if (ROMAJI_TABLE[s4]) { out += ROMAJI_TABLE[s4]; i += 4; continue; }
     const s3 = s.slice(i, i + 3);
-    if (ROMAJI_TABLE[s3]) {
-      out += ROMAJI_TABLE[s3];
-      i += 3;
-      continue;
-    }
+    if (ROMAJI_TABLE[s3]) { out += ROMAJI_TABLE[s3]; i += 3; continue; }
     const s2 = s.slice(i, i + 2);
-    if (ROMAJI_TABLE[s2]) {
-      out += ROMAJI_TABLE[s2];
-      i += 2;
-      continue;
+    if (ROMAJI_TABLE[s2]) { out += ROMAJI_TABLE[s2]; i += 2; continue; }
+    if (i + 1 < s.length && s[i] === s[i + 1] && CONSONANTS.has(s[i]) && s[i] !== "n") {
+      out += "っ"; i += 1; continue;
     }
-    // Double consonant (っ)
-    if (
-      i + 1 < s.length &&
-      s[i] === s[i + 1] &&
-      CONSONANTS.has(s[i]) &&
-      s[i] !== "n"
-    ) {
-      out += "っ";
-      i += 1;
-      continue;
-    }
-    // Single n before consonant (not y) or end of string -> ん
     if (s[i] === "n" && (i + 1 === s.length || (!VOWELS.has(s[i + 1]) && s[i + 1] !== "y" && s[i + 1] !== "'"))) {
-      out += "ん";
-      i += 1;
-      continue;
+      out += "ん"; i += 1; continue;
     }
     const s1 = s[i];
-    if (ROMAJI_TABLE[s1]) {
-      out += ROMAJI_TABLE[s1];
-      i += 1;
-      continue;
-    }
-    out += s1;
-    i += 1;
+    if (ROMAJI_TABLE[s1]) { out += ROMAJI_TABLE[s1]; i += 1; continue; }
+    out += s1; i += 1;
   }
   return out;
 }
@@ -203,162 +137,139 @@ function toKatakana(hira: string): string {
   return hira.replace(/[\u3041-\u3096]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) + 0x60));
 }
 
-function evaluateIme(rawInput: string, ctx: AppCtx) {
+interface Tier0Seg {
+  kind: "PIN" | "ASCII" | "KANA";
+  text: string;
+}
+
+function runTier0(rawInput: string, ctx: AppCtx) {
   if (!rawInput) {
-    return {
-      cands: [""],
-      tabCands: [""],
-      tabPreview: "入力するとここに英語プレビューが出ます",
-      ms: "0.0ms",
-      tier: "Ready",
-    };
+    return { directCands: null as string[] | null, segs: [] as Tier0Seg[], kanaFull: "", tabHint: "英字(ABC)のまま打つとリアルタイム変換されます", ms: "0.0ms" };
   }
-
   const low = rawInput.toLowerCase();
-
-  // 1. Code-First ASCII in DEV
   if (ctx === "DEV" && (CODE_FIRST_WORDS.has(low) || rawInput.includes("_"))) {
-    return {
-      cands: [rawInput],
-      tabCands: [rawInput, rawInput.toUpperCase()],
-      tabPreview: `${rawInput} (IDE補完へスルーパス)`,
-      ms: "0.03ms",
-      tier: "Tier 0 Code-First",
-    };
+    return { directCands: [rawInput], segs: [], kanaFull: rawInput, tabHint: `${rawInput} (IDE補完へスルーパス)`, ms: "0.03ms" };
   }
-
-  // 2. Typo correction
   if (TYPO_MAP[low]) {
     const fixed = TYPO_MAP[low];
-    return {
-      cands: [fixed],
-      tabCands: [fixed, fixed.toUpperCase()],
-      tabPreview: `${fixed} (SymSpell補正)`,
-      ms: "0.08ms",
-      tier: "Tier 0 SymSpell",
-    };
+    return { directCands: [fixed, fixed.toUpperCase()], segs: [], kanaFull: fixed, tabHint: `${fixed} (SymSpell補正)`, ms: "0.08ms" };
   }
 
-  // 3. Tokenize (Acronyms, Shift-pin, Romaji, Kana/Punct)
   const tokenRe =
     /[A-Z]{3,}(?=[a-z]|[^a-zA-Z]|$)|(?:[AEIOU][A-Z]|[BCDFGHJKLMNPQRSTVWXYZ]{2})(?=[a-z-]|[^a-zA-Z]|$)|[BCDFGHJKLMNPQRSTVWXYZ][AEIOU][a-z]+|[A-Z][a-z]+|[a-z-]+|[A-Z]+|[^a-zA-Z-]+/g;
   const tokens = rawInput.match(tokenRe) ?? [rawInput];
 
-  let kanaBuilt = "";
-  const segParts: string[] = [];
+  const segs: Tier0Seg[] = [];
+  let kanaFull = "";
 
   for (const tok of tokens) {
     if (/^[A-Z]{2,}$/.test(tok)) {
-      segParts.push(tok);
-      kanaBuilt += tok;
+      segs.push({ kind: "ASCII", text: tok });
+      kanaFull += tok;
     } else if (/^[A-Z]{1,2}[a-z]+$/.test(tok)) {
       if (CODE_FIRST_WORDS.has(tok.toLowerCase()) || /^(py|sw|th|gr)/i.test(tok)) {
-        segParts.push(tok);
-        kanaBuilt += tok;
+        segs.push({ kind: "ASCII", text: tok });
+        kanaFull += tok;
       } else {
-        // Shift hiragana pin (Koto / KOto -> こと)
         const hira = romajiToHiragana(tok.toLowerCase());
-        segParts.push(`PIN:${hira}`);
-        kanaBuilt += hira;
+        segs.push({ kind: "PIN", text: hira });
+        kanaFull += hira;
       }
     } else if (/^[a-z-]+$/.test(tok)) {
       const fixed = fixOnishiRollover(tok);
       const hira = romajiToHiragana(fixed);
-      segParts.push(hira);
-      kanaBuilt += hira;
+      segs.push({ kind: "KANA", text: hira });
+      kanaFull += hira;
     } else {
-      segParts.push(tok);
-      kanaBuilt += tok;
+      segs.push({ kind: "KANA", text: tok });
+      kanaFull += tok;
     }
   }
 
-  // Map common phrases / soramimi inside built kana
-  const replaced = segParts
-    .map((p) => {
-      if (p.startsWith("PIN:")) return p.slice(4);
-      if (SORAMIMI_MAP[p]) return ctx === "DEV" ? SORAMIMI_MAP[p].dev : SORAMIMI_MAP[p].chat;
-      if (PHRASE_DICT[p]) return PHRASE_DICT[p].cands[0];
-      return p;
-    })
-    .join("");
-
-  // Check whole-kana dictionary matches & partial compound replacements
-  let cands: string[] = [];
-  let tabCands: string[] = [];
-
-  if (SORAMIMI_MAP[kanaBuilt]) {
-    const entry = SORAMIMI_MAP[kanaBuilt];
-    cands = ctx === "DEV" ? [entry.dev, entry.chat, kanaBuilt] : [entry.chat, entry.dev, kanaBuilt];
-    tabCands = entry.tab;
-  } else if (PHRASE_DICT[kanaBuilt]) {
-    cands = [...PHRASE_DICT[kanaBuilt].cands, kanaBuilt, toKatakana(kanaBuilt)];
-    tabCands = PHRASE_DICT[kanaBuilt].tab;
-  } else {
-    // Greedy compound substitution for mixed phrases (e.g. きのういったKoto, りふぁくたりんぐしたあぷり)
-    let smart = replaced;
-    const compoundRules: Array<[string, string]> = [
-      ["りふぁくたりんぐ", ctx === "DEV" ? "refactoring" : "リファクタリング"],
-      ["したあぷり", "したアプリ"],
-      ["きのういった", "昨日言った"],
-      ["きのう", "昨日"],
-      ["きょうは", "今日は"],
-      ["をかいた", "を書いた"],
-      ["きぎょう", "企業"],
-      ["このへん", "この辺"],
-      ["せいりしたい", "整理したい"],
-    ];
-    for (const [k, v] of compoundRules) {
-      smart = smart.split(k).join(v);
-    }
-    const unique = Array.from(new Set([smart, kanaBuilt, toKatakana(kanaBuilt)])).filter(Boolean);
-    cands = unique;
-    tabCands = [smart];
+  if (SORAMIMI_MAP[kanaFull]) {
+    const e = SORAMIMI_MAP[kanaFull];
+    return {
+      directCands: ctx === "DEV" ? [e.dev, e.chat, kanaFull] : [e.chat, e.dev, kanaFull],
+      segs,
+      kanaFull,
+      tabHint: e.tab[0] ?? e.dev,
+      ms: "0.2ms",
+    };
   }
 
-  return {
-    cands,
-    tabCands,
-    tabPreview: tabCands[0] ?? cands[0],
-    ms: SORAMIMI_MAP[kanaBuilt] ? "0.2ms" : "22ms",
-    tier: SORAMIMI_MAP[kanaBuilt] ? "Tier 0 (MARISA-Trie)" : "Tier 0 + Tier 1 (Web Sim)",
-  };
+  return { directCands: null, segs, kanaFull, tabHint: "Spaceで候補送り · 漢字変換デモ", ms: "18ms" };
 }
 
 const PUNCT_MAP: Record<string, string> = {
-  "?": "？",
-  "!": "！",
-  ",": "、",
-  ".": "。",
-  "[": "「",
-  "]": "」",
-  "(": "（",
-  ")": "）",
+  "?": "？", "!": "！", ",": "、", ".": "。", "[": "「", "]": "」", "(": "（", ")": "）",
 };
 
 export default function ImeSimulator() {
   const [ctx, setCtx] = useState<AppCtx>("CHAT");
   const [raw, setRaw] = useState<string>("");
-  const [isTab, setIsTab] = useState<boolean>(false);
   const [idx, setIdx] = useState<number>(0);
+  const [apiCands, setApiCands] = useState<string[]>([]);
 
-  const evalRes = useMemo(() => evaluateIme(raw, ctx), [raw, ctx]);
-  const list = isTab ? evalRes.tabCands : evalRes.cands;
+  const tier0 = useMemo(() => runTier0(raw, ctx), [raw, ctx]);
+
+  useEffect(() => {
+    if (!raw || tier0.directCands) {
+      setApiCands([]);
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        // Convert only KANA segments via /api/convert while keeping PIN/ASCII/DEV-soramimi intact
+        const parts = await Promise.all(
+          tier0.segs.map(async (seg) => {
+            if (seg.kind !== "KANA") return [seg.text];
+            let s = seg.text;
+            for (const [k, v] of Object.entries(SORAMIMI_MAP)) {
+              if (s.includes(k)) {
+                s = s.split(k).join(ctx === "DEV" ? v.dev : v.chat);
+              }
+            }
+            if (!/[\u3041-\u3096]/.test(s)) return [s];
+            const res = await fetch(`/api/convert?text=${encodeURIComponent(s)}`, { signal: controller.signal });
+            if (!res.ok) return [s];
+            const data = (await res.json()) as { candidates?: string[] };
+            return data.candidates && data.candidates.length > 0 ? data.candidates : [s];
+          })
+        );
+
+        const top1 = parts.map((p) => p[0]).join("");
+        const cands = new Set<string>([top1]);
+        for (let i = 0; i < parts.length; i++) {
+          for (let j = 1; j < parts[i].length; j++) {
+            cands.add(parts.map((p, k) => (k === i ? p[j] : p[0])).join(""));
+          }
+        }
+        cands.add(tier0.kanaFull);
+        cands.add(toKatakana(tier0.kanaFull));
+        setApiCands(Array.from(cands).filter(Boolean).slice(0, 6));
+      } catch {
+        // ignore abort
+      }
+    }, 120);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [raw, ctx, tier0]);
+
+  const list = tier0.directCands ?? (apiCands.length > 0 ? apiCands : [tier0.kanaFull || ""]);
   const display = list[idx % Math.max(1, list.length)] ?? "";
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === " ") {
       e.preventDefault();
-      if (list.length > 1) {
-        setIdx((i) => (i + 1) % list.length);
-      }
-    } else if (e.key === "Tab") {
-      e.preventDefault();
-      setIsTab((t) => !t);
-      setIdx(0);
+      if (list.length > 1) setIdx((i) => (i + 1) % list.length);
     } else if (e.key === "Escape") {
       e.preventDefault();
       setRaw("");
-      setIsTab(false);
       setIdx(0);
     } else if (PUNCT_MAP[e.key] && ctx === "CHAT") {
       e.preventDefault();
@@ -371,13 +282,13 @@ export default function ImeSimulator() {
     <div className="relative">
       <div className="rounded-[28px] border border-sky-200/90 bg-[#F3F9FF] p-4 sm:p-6 shadow-[0_20px_50px_-20px_rgba(14,165,233,0.22)]">
         {/* Top bar */}
-        <div className="flex items-center justify-between gap-3 mb-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div className="flex items-center gap-2">
             <span className="h-2.5 w-2.5 rounded-full bg-sky-400" />
             <span className="h-2.5 w-2.5 rounded-full bg-sky-200" />
             <span className="h-2.5 w-2.5 rounded-full bg-slate-200" />
-            <span className="ml-1 text-[11px] font-mono text-sky-600/80">
-              実際に入力して試せます
+            <span className="ml-1 text-[11px] font-medium text-sky-700">
+              ※英字（ABC）入力のまま打ってください
             </span>
           </div>
 
@@ -405,16 +316,19 @@ export default function ImeSimulator() {
 
         {/* White editor surface */}
         <div className="rounded-2xl bg-white border border-sky-100 p-5">
-          {/* Interactive Raw Input Box */}
           <div className="flex items-center justify-between gap-2 rounded-xl border border-sky-200 bg-sky-50/40 px-3.5 py-2.5 mb-4 focus-within:border-sky-400 focus-within:bg-white transition">
             <div className="flex items-center gap-2.5 flex-1 min-w-0">
               <span className="text-xs font-bold text-sky-600 shrink-0">入力</span>
               <input
                 type="text"
                 value={raw}
-                onChange={(e) => { setRaw(e.target.value); setIsTab(false); setIdx(0); }}
+                onChange={(e) => { setRaw(e.target.value); setIdx(0); }}
                 onKeyDown={handleKeyDown}
-                placeholder="ここに入力してください（ローマ字・英語・混在OK）"
+                spellCheck={false}
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="off"
+                placeholder="英字(ABC)のままローマ字を入力 (例: kyouhadou?)"
                 aria-label="IRUMIME ライブ入力テスト"
                 className="w-full bg-transparent font-mono text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
               />
@@ -423,13 +337,13 @@ export default function ImeSimulator() {
               {raw && (
                 <button
                   type="button"
-                  onClick={() => { setRaw(""); setIsTab(false); setIdx(0); }}
+                  onClick={() => { setRaw(""); setIdx(0); }}
                   className="text-[11px] font-mono text-slate-400 hover:text-slate-600"
                 >
                   クリア
                 </button>
               )}
-              <span className="text-[11px] font-mono text-sky-500 font-semibold">{evalRes.ms}</span>
+              <span className="text-[11px] font-mono text-sky-500 font-semibold">{tier0.ms}</span>
             </div>
           </div>
 
@@ -451,7 +365,7 @@ export default function ImeSimulator() {
           <div className="rounded-2xl border border-slate-200/90 bg-slate-50/90 p-3 max-w-sm shadow-sm">
             <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-200/80">
               <span className="font-mono text-[11px] font-medium text-sky-500 truncate">
-                [{ctx}] Tab ➔ {evalRes.tabPreview}
+                [{ctx}] {tier0.tabHint}
               </span>
             </div>
             <div className="space-y-1">
@@ -479,31 +393,18 @@ export default function ImeSimulator() {
           </div>
         </div>
 
-        {/* Space/Tab controls */}
+        {/* Bottom controls */}
         <div className="mt-4 flex items-center justify-between gap-2">
           <span className="text-[11px] font-mono text-slate-400">
-            Spaceで候補送り · Tabで英語切替
+            Web体験版（Tier 0実機ロジック + 漢字変換）
           </span>
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setIdx((i) => (i + 1) % Math.max(1, list.length))}
-              className="rounded-full bg-white border border-sky-200 px-3 py-1 text-[11px] font-mono text-slate-600 hover:bg-sky-50 transition"
-            >
-              Space
-            </button>
-            <button
-              type="button"
-              onClick={() => { setIsTab((t) => !t); setIdx(0); }}
-              className={`rounded-full px-3 py-1 text-[11px] font-mono transition ${
-                isTab
-                  ? "bg-sky-500 text-white"
-                  : "bg-sky-100 text-sky-700 hover:bg-sky-200"
-              }`}
-            >
-              Tab 英語
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setIdx((i) => (i + 1) % Math.max(1, list.length))}
+            className="rounded-full bg-white border border-sky-200 px-3.5 py-1 text-[11px] font-mono text-slate-600 hover:bg-sky-50 transition"
+          >
+            Space（次の候補）
+          </button>
         </div>
       </div>
     </div>
