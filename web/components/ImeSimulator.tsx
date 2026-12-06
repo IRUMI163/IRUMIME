@@ -205,7 +205,7 @@ const PUNCT_MAP: Record<string, string> = {
 };
 
 export default function ImeSimulator() {
-  const [ctx, setCtx] = useState<AppCtx>("CHAT");
+  const ctx = "CHAT" as AppCtx;
   const [raw, setRaw] = useState<string>("");
   const [idx, setIdx] = useState<number>(0);
   const [apiCands, setApiCands] = useState<string[]>([]);
@@ -292,26 +292,9 @@ export default function ImeSimulator() {
             </span>
           </div>
 
-          <div className="inline-flex rounded-full bg-white p-0.5 border border-sky-200/80 text-xs">
-            <button
-              type="button"
-              onClick={() => { setCtx("CHAT"); setIdx(0); }}
-              className={`rounded-full px-3 py-1 font-medium transition ${
-                ctx === "CHAT" ? "bg-sky-500 text-white" : "text-slate-500 hover:text-slate-800"
-              }`}
-            >
-              Chat
-            </button>
-            <button
-              type="button"
-              onClick={() => { setCtx("DEV"); setIdx(0); }}
-              className={`rounded-full px-3 py-1 font-medium transition ${
-                ctx === "DEV" ? "bg-sky-500 text-white" : "text-slate-500 hover:text-slate-800"
-              }`}
-            >
-              VS Code
-            </button>
-          </div>
+          <span className="rounded-full bg-white border border-sky-200/80 px-3 py-1 text-xs font-medium text-sky-700">
+            Chat
+          </span>
         </div>
 
         {/* White editor surface */}
