@@ -208,7 +208,7 @@ function evaluateIme(rawInput: string, ctx: AppCtx) {
     return {
       cands: [""],
       tabCands: [""],
-      tabPreview: "文字を入力するか下のチップをクリック",
+      tabPreview: "入力するとここに英語プレビューが出ます",
       ms: "0.0ms",
       tier: "Ready",
     };
@@ -324,16 +324,6 @@ function evaluateIme(rawInput: string, ctx: AppCtx) {
   };
 }
 
-const PRESETS = [
-  { label: "ライト系にしたい", raw: "raitokeinodezainnnishitehoshii" },
-  { label: "りふぁくたりんぐ", raw: "rifakutaringushitaapuri" },
-  { label: "aktamatta", raw: "aktamatta" },
-  { label: "でふぁうると", raw: "defauruto" },
-  { label: "きのういったKoto", raw: "kinouittaKoto" },
-  { label: "ITkigyou", raw: "ITkigyou" },
-  { label: "sennyou", raw: "sennyou" },
-];
-
 const PUNCT_MAP: Record<string, string> = {
   "?": "？",
   "!": "！",
@@ -347,7 +337,7 @@ const PUNCT_MAP: Record<string, string> = {
 
 export default function ImeSimulator() {
   const [ctx, setCtx] = useState<AppCtx>("CHAT");
-  const [raw, setRaw] = useState<string>("aktamatta");
+  const [raw, setRaw] = useState<string>("");
   const [isTab, setIsTab] = useState<boolean>(false);
   const [idx, setIdx] = useState<number>(0);
 
@@ -416,17 +406,17 @@ export default function ImeSimulator() {
         {/* White editor surface */}
         <div className="rounded-2xl bg-white border border-sky-100 p-5">
           {/* Interactive Raw Input Box */}
-          <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
-            <div className="flex items-center gap-2 flex-1 min-w-0">
-              <span className="text-[11px] font-mono text-slate-400 shrink-0">input:</span>
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-sky-200 bg-sky-50/40 px-3.5 py-2.5 mb-4 focus-within:border-sky-400 focus-within:bg-white transition">
+            <div className="flex items-center gap-2.5 flex-1 min-w-0">
+              <span className="text-xs font-bold text-sky-600 shrink-0">入力</span>
               <input
                 type="text"
                 value={raw}
                 onChange={(e) => { setRaw(e.target.value); setIsTab(false); setIdx(0); }}
                 onKeyDown={handleKeyDown}
-                placeholder="ローマ字や英語を入力 (例: aktamatta, fucntion, sennyou)"
+                placeholder="ここに入力してください（ローマ字・英語・混在OK）"
                 aria-label="IRUMIME ライブ入力テスト"
-                className="w-full bg-transparent font-mono text-sm text-slate-700 placeholder:text-slate-300 focus:outline-none"
+                className="w-full bg-transparent font-mono text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
               />
             </div>
             <div className="flex items-center gap-2 shrink-0">
@@ -436,7 +426,7 @@ export default function ImeSimulator() {
                   onClick={() => { setRaw(""); setIsTab(false); setIdx(0); }}
                   className="text-[11px] font-mono text-slate-400 hover:text-slate-600"
                 >
-                  clear
+                  クリア
                 </button>
               )}
               <span className="text-[11px] font-mono text-sky-500 font-semibold">{evalRes.ms}</span>
@@ -452,7 +442,7 @@ export default function ImeSimulator() {
               </>
             ) : (
               <span className="text-slate-300 text-base font-normal">
-                上の input 欄にローマ字で打ってみてください…
+                ここに変換結果がリアルタイムで表示されます
               </span>
             )}
           </div>
@@ -489,25 +479,11 @@ export default function ImeSimulator() {
           </div>
         </div>
 
-        {/* Preset pills + Space/Tab controls */}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap gap-1.5">
-            {PRESETS.map((s) => (
-              <button
-                key={s.raw}
-                type="button"
-                onClick={() => { setRaw(s.raw); setIsTab(false); setIdx(0); }}
-                className={`rounded-full px-3 py-1 text-xs font-medium transition ${
-                  raw === s.raw
-                    ? "bg-sky-500 text-white"
-                    : "bg-white text-slate-600 border border-sky-100 hover:border-sky-300"
-                }`}
-              >
-                {s.label}
-              </button>
-            ))}
-          </div>
-
+        {/* Space/Tab controls */}
+        <div className="mt-4 flex items-center justify-between gap-2">
+          <span className="text-[11px] font-mono text-slate-400">
+            Spaceで候補送り · Tabで英語切替
+          </span>
           <div className="flex items-center gap-1.5">
             <button
               type="button"
