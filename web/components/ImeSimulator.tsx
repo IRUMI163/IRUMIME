@@ -394,17 +394,22 @@ export default function ImeSimulator() {
         </div>
 
         {/* Bottom controls */}
-        <div className="mt-4 flex items-center justify-between gap-2">
-          <span className="text-[11px] font-mono text-slate-400">
-            Web体験版（Tier 0実機ロジック + 漢字変換）
-          </span>
-          <button
-            type="button"
-            onClick={() => setIdx((i) => (i + 1) % Math.max(1, list.length))}
-            className="rounded-full bg-white border border-sky-200 px-3.5 py-1 text-[11px] font-mono text-slate-600 hover:bg-sky-50 transition"
-          >
-            Space（次の候補）
-          </button>
+        <div className="mt-4 space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-mono text-slate-400">
+              Web体験版（Tier 0ロジック再現）
+            </span>
+            <button
+              type="button"
+              onClick={() => setIdx((i) => (i + 1) % Math.max(1, list.length))}
+              className="rounded-full bg-white border border-sky-200 px-3.5 py-1 text-[11px] font-mono text-slate-600 hover:bg-sky-50 transition"
+            >
+              Space（次の候補）
+            </button>
+          </div>
+          <p className="text-[11px] text-slate-400 leading-relaxed">
+            ※Web上の簡易デモのため、実際のローカルAI（368万語MARISA-Trie / zenz 95M / Qwen2.5-1.5B英訳）とは変換精度や挙動が一部異なります。
+          </p>
         </div>
       </div>
     </div>
