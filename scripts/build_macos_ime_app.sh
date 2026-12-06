@@ -32,15 +32,9 @@ rep.size = ptSize
 NSGraphicsContext.saveGraphicsState()
 NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
 
-// 18x18pt 座標系の中央に角丸ピル (16x13pt) を配置して "IR" をくり抜く (ABCアイコンと高さを揃える)
-let rect = NSRect(x: 1, y: 2.5, width: 16, height: 13)
-let path = NSBezierPath(roundedRect: rect, xRadius: 3.2, yRadius: 3.2)
-NSColor.black.setFill()
-path.fill()
-
-NSGraphicsContext.current?.compositingOperation = .clear
+// 18x18pt 座標系の中央に "IR" の文字のみを描画 (枠なしテンプレート: macOS標準のインジケータと自然に馴染む)
 let attrs: [NSAttributedString.Key: Any] = [
-    .font: NSFont.systemFont(ofSize: 9.2, weight: .heavy),
+    .font: NSFont.systemFont(ofSize: 12.5, weight: .bold),
     .foregroundColor: NSColor.black
 ]
 let str = NSAttributedString(string: "IR", attributes: attrs)
@@ -461,7 +455,19 @@ class OnishiIMEController: IMKInputController {
     private var lastAction: String = "ENTER"
     private var leftContext: String = ""
     private var cachedAppTag: String = "CHAT:GENERAL"
-    private var manualModeOverride: String? = nil  // nil=自動判定, "CHAT:MANUAL", "DEV:MANUAL"
+    private static let modePrefKey = "IRUMIME_ManualModeOverride"
+
+    // アプリ切替・入力ソース切替で IMKInputController が再生成されても設定を維持するため UserDefaults に永続化
+    private var manualModeOverride: String? {
+        get { UserDefaults.standard.string(forKey: Self.modePrefKey) }
+        set {
+            if let v = newValue {
+                UserDefaults.standard.set(v, forKey: Self.modePrefKey)
+            } else {
+                UserDefaults.standard.removeObject(forKey: Self.modePrefKey)
+            }
+        }
+    }
 
     private var effectiveAppTag: String {
         return manualModeOverride ?? cachedAppTag
