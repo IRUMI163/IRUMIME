@@ -2,6 +2,8 @@
 
 **英数 / かな切替をなくす、大西配列 × 3層ローカルAI 次世代モードレス macOS IME**
 
+🌐 **公式サイト・ライブシミュレーター:** [https://irumime.vercel.app/](https://irumime.vercel.app/)
+
 IRUMIME は、大西配列の高速打鍵を救済する **Tier 0（368万語 `MARISA-Trie` + ロールオーバー補正）**、Apple Silicon Metal GPU 上で動作する **Tier 1（`zenz` 95M 文字単位ニューラル変換）**、オンデマンドで変数名生成・日本語→英語SVO翻訳を行う **Tier 2（`Qwen2.5-1.5B`）** を統合した macOS `InputMethodKit` ベースのオープンソース AI IME です。
 
 ---
