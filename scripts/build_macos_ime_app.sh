@@ -837,7 +837,7 @@ class OnishiIMEController: IMKInputController {
 
         // 9. 日本語全角句読点・記号マッピング (入力中バッファにそのまま繋げて文全体の変換・Tab英訳を維持)
         let jpPunctMap: [String: String] = [
-            "?": "？", "!": "！", ",": "、", ".": "。", "[": "「", "]": "」", "(": "（", ")": "）"
+            "?": "？", "!": "！", ",": "、", ".": "。", "/": "・", "~": "〜", "[": "「", "]": "」", "(": "（", ")": "）"
         ]
         if let fullPunct = jpPunctMap[chars] {
             let shouldUseFullWidth = !effectiveAppTag.contains("DEV") || (!rawBuffer.isEmpty && !isCodeFirstAscii)
