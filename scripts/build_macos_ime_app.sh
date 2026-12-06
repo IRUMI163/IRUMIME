@@ -477,6 +477,20 @@ class OnishiIMEController: IMKInputController {
     private var debounceWorkItem: DispatchWorkItem?
     private weak var lastClient: (any IMKTextInput)?
 
+    // 文節 (単語) ごとの変換状態
+    private struct ClauseItem {
+        var kana: String
+        var candidates: [String]
+        var selectedIndex: Int
+        var selectedText: String {
+            guard !candidates.isEmpty else { return kana }
+            return candidates[min(max(0, selectedIndex), candidates.count - 1)]
+        }
+    }
+    private var clauses: [ClauseItem] = []
+    private var activeClauseIndex: Int = 0
+    private var clauseMode: Bool = false
+
     override func activateServer(_ sender: Any!) {
         super.activateServer(sender)
         updateCachedAppTag()
@@ -667,8 +681,15 @@ class OnishiIMEController: IMKInputController {
 
         // 2. 矢印キー (↑/↓: 候補選択, ←/→: 文節/カーソル位置の微調整フォールバック)
         if !rawBuffer.isEmpty {
+            let shiftHeld = event.modifierFlags.contains(.shift)
             if keyCode == 125 { // Down arrow
-                if !candidates.isEmpty {
+                if clauseMode && !clauses.isEmpty {
+                    let cands = clauses[activeClauseIndex].candidates
+                    if !cands.isEmpty {
+                        clauses[activeClauseIndex].selectedIndex = (clauses[activeClauseIndex].selectedIndex + 1) % cands.count
+                        syncFromClauses(client: client)
+                    }
+                } else if !candidates.isEmpty {
                     candidateIndex = (candidateIndex + 1) % candidates.count
                     currentPreview = candidates[candidateIndex]
                     cursorOffset = currentPreview.count
@@ -678,7 +699,13 @@ class OnishiIMEController: IMKInputController {
                 return true
             }
             if keyCode == 126 { // Up arrow
-                if !candidates.isEmpty {
+                if clauseMode && !clauses.isEmpty {
+                    let cands = clauses[activeClauseIndex].candidates
+                    if !cands.isEmpty {
+                        clauses[activeClauseIndex].selectedIndex = (clauses[activeClauseIndex].selectedIndex - 1 + cands.count) % cands.count
+                        syncFromClauses(client: client)
+                    }
+                } else if !candidates.isEmpty {
                     candidateIndex = (candidateIndex - 1 + candidates.count) % candidates.count
                     currentPreview = candidates[candidateIndex]
                     cursorOffset = currentPreview.count
@@ -687,14 +714,32 @@ class OnishiIMEController: IMKInputController {
                 }
                 return true
             }
-            if keyCode == 123 { // Left arrow
-                cursorOffset = max(0, cursorOffset - 1)
-                updateMarkedText(client: client)
+            if keyCode == 123 { // Left arrow (Shift+←: 文節を縮める / ←: 前の文節へ)
+                if shiftHeld {
+                    if !clauseMode { enterClauseMode(client: client, startAtFirst: false) }
+                    else { resizeActiveClause(delta: -1, client: client) }
+                } else {
+                    if !clauseMode {
+                        enterClauseMode(client: client, startAtFirst: false)
+                    } else {
+                        activeClauseIndex = max(0, activeClauseIndex - 1)
+                        syncFromClauses(client: client)
+                    }
+                }
                 return true
             }
-            if keyCode == 124 { // Right arrow
-                cursorOffset = min(currentPreview.count, cursorOffset + 1)
-                updateMarkedText(client: client)
+            if keyCode == 124 { // Right arrow (Shift+→: 文節を伸ばす / →: 次の文節へ)
+                if shiftHeld {
+                    if !clauseMode { enterClauseMode(client: client, startAtFirst: true) }
+                    else { resizeActiveClause(delta: 1, client: client) }
+                } else {
+                    if !clauseMode {
+                        enterClauseMode(client: client, startAtFirst: true)
+                    } else {
+                        activeClauseIndex = min(max(0, clauses.count - 1), activeClauseIndex + 1)
+                        syncFromClauses(client: client)
+                    }
+                }
                 return true
             }
         }
@@ -713,6 +758,9 @@ class OnishiIMEController: IMKInputController {
             rawBuffer = ""
             currentPreview = ""
             candidates = []
+            clauses = []
+            activeClauseIndex = 0
+            clauseMode = false
             tabPreview = ""
             cursorOffset = 0
             OnishiCandidateWindow.shared.hide()
@@ -743,6 +791,9 @@ class OnishiIMEController: IMKInputController {
             if rawBuffer.isEmpty {
                 currentPreview = ""
                 candidates = []
+                clauses = []
+                activeClauseIndex = 0
+                clauseMode = false
                 tabPreview = ""
                 cursorOffset = 0
                 OnishiCandidateWindow.shared.hide()
@@ -784,10 +835,18 @@ class OnishiIMEController: IMKInputController {
             return true
         }
 
-        // 7. Space キー (通常の変換候補送り: AI候補 / MARISA-Mozc候補 / ひらがな / カタカナ)
+        // 7. Space キー (文節モード時は選択中の文節のみ候補送り / 通常時は全体の変換候補送り)
         if keyCode == 49 {
             if rawBuffer.isEmpty { return false }
             cancelDebounce()
+            if clauseMode && !clauses.isEmpty {
+                let cands = clauses[activeClauseIndex].candidates
+                if cands.count > 1 {
+                    clauses[activeClauseIndex].selectedIndex = (clauses[activeClauseIndex].selectedIndex + 1) % cands.count
+                    syncFromClauses(client: client)
+                }
+                return true
+            }
             if lastAction == "SPACE" && candidates.count > 1 {
                 candidateIndex = (candidateIndex + 1) % candidates.count
                 currentPreview = candidates[candidateIndex]
@@ -862,6 +921,9 @@ class OnishiIMEController: IMKInputController {
     }
 
     private func refreshLiveConversion(client: IMKTextInput) {
+        clauses = []
+        activeClauseIndex = 0
+        clauseMode = false
         if let resp = queryOnishiDaemon(payload: [
             "cmd": "CONVERT",
             "raw": rawBuffer,
@@ -905,11 +967,105 @@ class OnishiIMEController: IMKInputController {
         )
     }
 
+    private func fetchClauseCandidates(kana: String) -> [String] {
+        if let resp = queryOnishiDaemon(payload: [
+            "cmd": "CLAUSE_CANDS",
+            "kana": kana,
+            "app_tag": effectiveAppTag
+        ]), let cands = resp["candidates"] as? [String], !cands.isEmpty {
+            return cands
+        }
+        return [kana]
+    }
+
+    private func enterClauseMode(client: IMKTextInput, startAtFirst: Bool) {
+        cancelDebounce()
+        guard let resp = queryOnishiDaemon(payload: [
+            "cmd": "CLAUSES",
+            "raw": rawBuffer,
+            "app_tag": effectiveAppTag
+        ]), let rawClauses = resp["clauses"] as? [[String: Any]], !rawClauses.isEmpty else {
+            return
+        }
+        clauses = rawClauses.map { item in
+            let kana = (item["kana"] as? String) ?? ""
+            let cands = (item["candidates"] as? [String]) ?? [kana]
+            return ClauseItem(kana: kana, candidates: cands.isEmpty ? [kana] : cands, selectedIndex: 0)
+        }
+        clauseMode = true
+        activeClauseIndex = startAtFirst ? 0 : max(0, clauses.count - 1)
+        syncFromClauses(client: client)
+    }
+
+    private func resizeActiveClause(delta: Int, client: IMKTextInput) {
+        guard clauseMode, activeClauseIndex < clauses.count else { return }
+        if delta < 0 {
+            guard clauses[activeClauseIndex].kana.count > 1 else { return }
+            let moved = String(clauses[activeClauseIndex].kana.removeLast())
+            clauses[activeClauseIndex].candidates = fetchClauseCandidates(kana: clauses[activeClauseIndex].kana)
+            clauses[activeClauseIndex].selectedIndex = 0
+            if activeClauseIndex + 1 < clauses.count {
+                clauses[activeClauseIndex + 1].kana = moved + clauses[activeClauseIndex + 1].kana
+                clauses[activeClauseIndex + 1].candidates = fetchClauseCandidates(kana: clauses[activeClauseIndex + 1].kana)
+                clauses[activeClauseIndex + 1].selectedIndex = 0
+            } else {
+                clauses.insert(ClauseItem(kana: moved, candidates: fetchClauseCandidates(kana: moved), selectedIndex: 0), at: activeClauseIndex + 1)
+            }
+        } else if delta > 0 {
+            guard activeClauseIndex + 1 < clauses.count, !clauses[activeClauseIndex + 1].kana.isEmpty else { return }
+            let moved = String(clauses[activeClauseIndex + 1].kana.removeFirst())
+            clauses[activeClauseIndex].kana.append(moved)
+            clauses[activeClauseIndex].candidates = fetchClauseCandidates(kana: clauses[activeClauseIndex].kana)
+            clauses[activeClauseIndex].selectedIndex = 0
+            if clauses[activeClauseIndex + 1].kana.isEmpty {
+                clauses.remove(at: activeClauseIndex + 1)
+            } else {
+                clauses[activeClauseIndex + 1].candidates = fetchClauseCandidates(kana: clauses[activeClauseIndex + 1].kana)
+                clauses[activeClauseIndex + 1].selectedIndex = 0
+            }
+        }
+        syncFromClauses(client: client)
+    }
+
+    private func syncFromClauses(client: IMKTextInput) {
+        guard clauseMode, !clauses.isEmpty else { return }
+        activeClauseIndex = max(0, min(activeClauseIndex, clauses.count - 1))
+        currentPreview = clauses.map { $0.selectedText }.joined()
+        let active = clauses[activeClauseIndex]
+        candidates = active.candidates
+        candidateIndex = active.selectedIndex
+        lastAction = "CLAUSE"
+        var offset = 0
+        for i in 0...activeClauseIndex {
+            offset += clauses[i].selectedText.count
+        }
+        cursorOffset = offset
+        updateMarkedText(client: client)
+        refreshCandidateWindow(client: client)
+    }
+
     private func updateMarkedText(client: IMKTextInput) {
-        let nsStr = NSAttributedString(string: currentPreview)
+        let attrStr: NSAttributedString
+        if clauseMode && !clauses.isEmpty {
+            let mutable = NSMutableAttributedString()
+            for (idx, clause) in clauses.enumerated() {
+                let isActive = (idx == activeClauseIndex)
+                var attrs: [NSAttributedString.Key: Any] = [
+                    .underlineStyle: isActive ? NSUnderlineStyle.thick.rawValue : NSUnderlineStyle.single.rawValue,
+                    .underlineColor: isActive ? NSColor.systemCyan : NSColor.tertiaryLabelColor
+                ]
+                if isActive {
+                    attrs[.backgroundColor] = NSColor.systemCyan.withAlphaComponent(0.18)
+                }
+                mutable.append(NSAttributedString(string: clause.selectedText, attributes: attrs))
+            }
+            attrStr = mutable
+        } else {
+            attrStr = NSAttributedString(string: currentPreview)
+        }
         let safeLoc = max(0, min(cursorOffset, currentPreview.count))
         client.setMarkedText(
-            nsStr,
+            attrStr,
             selectionRange: NSRange(location: safeLoc, length: 0),
             replacementRange: NSRange(location: NSNotFound, length: 0)
         )
@@ -938,6 +1094,9 @@ class OnishiIMEController: IMKInputController {
         currentPreview = ""
         isCodeFirstAscii = false
         candidates = []
+        clauses = []
+        activeClauseIndex = 0
+        clauseMode = false
         tabPreview = ""
         cursorOffset = 0
     }

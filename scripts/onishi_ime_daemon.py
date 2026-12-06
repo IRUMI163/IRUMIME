@@ -101,6 +101,119 @@ class OnishiIMESocketServer:
                 pass
         return {}
 
+    def _clause_candidates(self, kana: str, app_tag: str = "CHAT:GENERAL") -> list:
+        """1文節のかな文字列に対する変換候補リストを頻度順で返す"""
+        if not kana:
+            return []
+        u_exact, _ = self._lookup_user_dict(kana)
+        cands = list(u_exact)
+        if hasattr(self.engine.tier0, "marisa_query_values") and not kana.isascii():
+            for surf in self.engine.tier0.marisa_query_values(f"J:{kana}\t", limit=10):
+                if surf not in cands:
+                    cands.append(surf)
+            alt_k = kana.replace("にゃ", "んや").replace("にゅ", "んゆ").replace("にょ", "んよ")
+            if alt_k != kana:
+                for surf in self.engine.tier0.marisa_query_values(f"J:{alt_k}\t", limit=6):
+                    if surf not in cands:
+                        cands.append(surf)
+            for suf_len in (1, 2, 3):
+                if len(kana) > suf_len + 1:
+                    st, sf = kana[:-suf_len], kana[-suf_len:]
+                    for surf in self.engine.tier0.marisa_query_values(f"J:{st}\t", limit=6):
+                        combo = surf + sf
+                        if combo not in cands:
+                            cands.append(combo)
+        hira = jaconv.kata2hira(kana)
+        kata = jaconv.hira2kata(hira)
+        for base in (hira, kata):
+            if base not in cands:
+                cands.append(base)
+        return cands[:12]
+
+    def _segment_into_clauses(self, pure_kana: str) -> list:
+        """MARISA-Trie のMozcコストを使ってかな列を自然な文節(単語)リストに分割する"""
+        n = len(pure_kana)
+        if n <= 2 or pure_kana.isascii():
+            return [pure_kana]
+
+        particles = {"は", "が", "を", "に", "へ", "と", "で", "も", "の", "や", "か", "ね", "よ"}
+        puncts = set("、。？！「」（）・〜ー")
+
+        # DP: dp[i] = (best_cost, prev_idx)
+        INF = 10**9
+        dp = [(INF, -1)] * (n + 1)
+        dp[0] = (0, -1)
+
+        for i in range(n):
+            if dp[i][0] >= INF:
+                continue
+            # 1文字の記号や助詞
+            ch = pure_kana[i]
+            if ch in puncts:
+                c = dp[i][0] + 500
+                if c < dp[i + 1][0]:
+                    dp[i + 1] = (c, i)
+                continue
+            if ch in particles:
+                c = dp[i][0] + 6200
+                if c < dp[i + 1][0]:
+                    dp[i + 1] = (c, i)
+
+            # MARISA-Trie による単語マッチ (1〜10文字)
+            max_l = min(10, n - i)
+            for l in range(1, max_l + 1):
+                sub = pure_kana[i:i + l]
+                if hasattr(self.engine.tier0, "million_trie") and self.engine.tier0.million_trie is not None:
+                    best_word_cost = None
+                    for k in self.engine.tier0.million_trie.iterkeys(f"J:{sub}\t"):
+                        parts = k.split("\t")
+                        if len(parts) >= 3:
+                            try:
+                                wcost = int(parts[1])
+                            except ValueError:
+                                wcost = 8000
+                            if best_word_cost is None or wcost < best_word_cost:
+                                best_word_cost = wcost
+                    if best_word_cost is not None:
+                        # 長い語彙を優遇して1〜2文字の細切れを防ぐ
+                        score = dp[i][0] + best_word_cost + 3500 - (l * 450)
+                        if score < dp[i + l][0]:
+                            dp[i + l] = (score, i)
+                        # 直後に助詞1文字が付く文節 (例: このへん + は, すわ + れる) も考慮
+                        if i + l < n and pure_kana[i + l] in particles:
+                            p_score = score + 2200
+                            if p_score < dp[i + l + 1][0]:
+                                dp[i + l + 1] = (p_score, i)
+
+            # フォールバック (未知語 1文字進む)
+            fb_cost = dp[i][0] + 15000
+            if fb_cost < dp[i + 1][0]:
+                dp[i + 1] = (fb_cost, i)
+
+        # バックトラック
+        clauses = []
+        cur = n
+        while cur > 0:
+            prev = dp[cur][1]
+            if prev < 0:
+                clauses.append(pure_kana[:cur])
+                break
+            clauses.append(pure_kana[prev:cur])
+            cur = prev
+        clauses.reverse()
+
+        # 1文字の助詞が連続で細切れになるのを防ぎ、前の名詞にくっつけるか単独にするかを整える
+        merged = []
+        for cl in clauses:
+            if merged and len(cl) == 1 and cl in ("て", "た", "だ", "る", "い", "な", "の", "を", "に", "が", "は", "で", "と", "も") and len(merged[-1]) <= 6:
+                # もし結合した文字列にも辞書/活用候補があれば1文節にまとめる
+                joined = merged[-1] + cl
+                if len(self.engine.tier0.marisa_query_values(f"J:{merged[-1]}\t", limit=1)) > 0:
+                    merged[-1] = joined
+                    continue
+            merged.append(cl)
+        return merged if merged else [pure_kana]
+
     def _enrich_candidates(self, primary: str, resolved_kana: str, tab_english: list, max_cands: int = 10) -> list:
         cands = [primary]
         # 数百万語 MARISA-Trie (Mozc日本語辞書) から古典候補＆語幹＋付属語候補を0.01msで補完
@@ -174,7 +287,7 @@ class OnishiIMESocketServer:
         app_tag = req.get("app_tag", "CHAT:SLACK")
         left_context = req.get("left_context", "")
 
-        if not raw_input:
+        if not raw_input and cmd != "CLAUSE_CANDS":
             return {
                 "status": "EMPTY", "text": "", "is_code_first": False,
                 "candidates": [], "tab_preview": ""
@@ -307,6 +420,24 @@ class OnishiIMESocketServer:
                 "candidates": [out],
                 "tab_preview": ""
             }
+
+        # 5b. 文節分割 (←/→ で単語・文節ごとに候補を選べる Google日本語入力風モード)
+        elif cmd == "CLAUSES":
+            with self._llm_lock:
+                t0_res = self.engine.tier0.process_input(raw_input, app_tag=app_tag)
+            pure_kana = re.sub(r"【ピン留め:(.+?)】", r"\1", t0_res["resolved_text"])
+            parts = self._segment_into_clauses(pure_kana)
+            clause_objs = []
+            for p in parts:
+                cands = self._clause_candidates(p, app_tag=app_tag)
+                clause_objs.append({"kana": p, "candidates": cands})
+            return {"status": "OK", "clauses": clause_objs, "resolved_kana": t0_res["resolved_text"]}
+
+        # 5c. 単一文節の境界調整後の再変換 (Shift+← / Shift+→)
+        elif cmd == "CLAUSE_CANDS":
+            kana = req.get("kana", "")
+            cands = self._clause_candidates(kana, app_tag=app_tag)
+            return {"status": "OK", "candidates": cands}
 
         # 6. Enter確定時のSQLiteログ記録 ＋ 即時オンライン学習 (次回から第1候補へ即昇格)
         elif cmd == "COMMIT":
