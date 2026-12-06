@@ -31,15 +31,25 @@ VALID_CLUSTERS = {
 }
 
 SMALL_L_VOWEL_RE = re.compile(r'l([aiueo])', re.IGNORECASE)
-NN_VOWEL_RE = re.compile(r'nn([aiueo])', re.IGNORECASE)
+NNN_VOWEL_RE = re.compile(r'n{3,}([aiueo])', re.IGNORECASE)
+N_APOSTROPHE_RE = re.compile(r"n{1,2}'([aiueoy])", re.IGNORECASE)
+NN_VOWEL_RE = re.compile(r'(?<!n)nn([aiueo])', re.IGNORECASE)
 NN_Y_RE = re.compile(r'nny', re.IGNORECASE)
 
 
-def romaji_to_kana(romaji: str) -> str:
-    """jaconv の la->ら / nn+母音->ん+母音 / nn+y->んにょ 問題を防ぐ正規化をしてからかな変換"""
+def romaji_to_kana(romaji: str, nn_as_na: bool = True) -> str:
+    """jaconv の la->ら / nn+母音 / nnn+母音 / n'+母音 / nn+y 問題を防ぐ正規化をしてからかな変換"""
     normalized = SMALL_L_VOWEL_RE.sub(r'x\1', romaji)
-    # zennou -> ぜんのう, onna -> おんな, konnichiwa -> こんにちは (2つ目のnをな行として残す)
-    normalized = NN_VOWEL_RE.sub(r'んn\1', normalized)
+    # ten'in -> てんいん, kon'yaku -> こんやく (明示的な ' で ん を確定)
+    normalized = N_APOSTROPHE_RE.sub(r'ん\1', normalized)
+    # onnna -> おんな, zennnou -> ぜんのう, tennnin -> てんにん (3連以上の n は ん+な行)
+    normalized = NNN_VOWEL_RE.sub(r'んn\1', normalized)
+    if nn_as_na:
+        # zennou -> ぜんのう, onna -> おんな, konnichiwa -> こんにちは
+        normalized = NN_VOWEL_RE.sub(r'んn\1', normalized)
+    else:
+        # tennin -> てんいん, gennin -> げんいん, rennai -> れんあい
+        normalized = NN_VOWEL_RE.sub(r'ん\1', normalized)
     # sennyou -> せんよう, kinnyoubi -> きんようび
     normalized = NN_Y_RE.sub('んy', normalized)
     return jaconv.alphabet2kana(normalized)
@@ -288,6 +298,73 @@ class Tier0Engine:
             i += 1
         return "".join(chars)
 
+    def _kana_dp_cost(self, kana: str) -> int:
+        """MARISA-Trie のMozc単語コストでかな文字列全体の自然さ(低いほど自然)を評価"""
+        n = len(kana)
+        if n == 0 or self.million_trie is None:
+            return 10**9
+        INF = 10**9
+        dp = [INF] * (n + 1)
+        dp[0] = 0
+        particles = {"は", "が", "を", "に", "へ", "と", "で", "も", "の", "や", "か", "ね", "よ"}
+        for i in range(n):
+            if dp[i] >= INF:
+                continue
+            if kana[i] in particles:
+                dp[i + 1] = min(dp[i + 1], dp[i] + 2500)
+            max_l = min(10, n - i)
+            for l in range(1, max_l + 1):
+                sub = kana[i:i + l]
+                best_wcost = None
+                for k in self.million_trie.iterkeys(f"J:{sub}\t"):
+                    parts = k.split("\t")
+                    if len(parts) >= 3:
+                        try:
+                            wc = int(parts[1])
+                        except ValueError:
+                            wc = 8000
+                        if best_wcost is None or wc < best_wcost:
+                            best_wcost = wc
+                if best_wcost is not None:
+                    score = dp[i] + best_wcost + 5000 - (l * 600)
+                    if score < dp[i + l]:
+                        dp[i + l] = score
+            dp[i + 1] = min(dp[i + 1], dp[i] + 15000)
+        return dp[n]
+
+    def _disambiguate_nn_kana(self, fixed_romaji: str) -> str:
+        """nn+母音 (tennin=てんいん vs zennou=ぜんのう) を箇所ごとに MARISA-Trie コストで自動判別する"""
+        matches = list(NN_VOWEL_RE.finditer(fixed_romaji))
+        if not matches or self.million_trie is None:
+            return romaji_to_kana(fixed_romaji, nn_as_na=True)
+        # 箇所が多い場合でも計算爆発しないよう先頭3箇所まで全通り展開
+        active_matches = matches[:3]
+        best_kana = None
+        best_score = None
+        n_m = len(active_matches)
+        for mask in range(1 << n_m):
+            parts = []
+            last_end = 0
+            n_vowel_count = 0
+            for idx, m in enumerate(active_matches):
+                parts.append(fixed_romaji[last_end:m.start()])
+                use_vowel = bool((mask >> idx) & 1)
+                if use_vowel:
+                    parts.append("ん" + m.group(1))
+                    n_vowel_count += 1
+                else:
+                    parts.append("んn" + m.group(1))
+                last_end = m.end()
+            parts.append(fixed_romaji[last_end:])
+            candidate_romaji = "".join(parts)
+            kana = romaji_to_kana(candidate_romaji, nn_as_na=True)
+            # 同点時は nn+な行 (きんにく/ぜんのう) を優先するよう ん+母音 にわずかなタイブレーク(+200)
+            score = self._kana_dp_cost(kana) + (n_vowel_count * 200)
+            if best_score is None or score < best_score:
+                best_score = score
+                best_kana = kana
+        return best_kana if best_kana is not None else romaji_to_kana(fixed_romaji, nn_as_na=True)
+
     def process_input(self, raw_input: str, app_tag: str = "DEV:VSCODE") -> dict:
         """
         Tier 0 メイン処理 (目標 < 0.5ms)
@@ -371,7 +448,7 @@ class Tier0Engine:
             elif tok.replace("-", "").isascii() and tok.replace("-", "").isalpha():
                 # 通常の小文字ローマ字 -> 大西配列の音節破綻ロールオーバー補正をかけてからかな化
                 fixed_romaji = self.fix_onishi_rollover(tok, fast_rollover=True)
-                kana = romaji_to_kana(fixed_romaji)
+                kana = self._disambiguate_nn_kana(fixed_romaji)
                 resolved_segments.append(kana)
             else:
                 resolved_segments.append(tok)
